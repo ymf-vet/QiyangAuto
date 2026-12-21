@@ -7,6 +7,17 @@
 - **Engine**: Rust (edition 2021), single binary, embedded contracts, SQLite storage
 - **Version**: v0.2.0 · engine `v3.2-qy` · contract `QY-PC-1.1`
 - **License**: **GNU Affero General Public License v3.0 only** (see [LICENSE](LICENSE))
+- **Upstream theory**: the engineering automation line of *Yu Ma Fen Qi Yang* (《喻马分气阳》), a volume of the Yu Ma Fen (喻马分) knowledge system — see the next section
+
+---
+
+## Relationship to the Yu Ma Fen system
+
+- **Upstream theory**: this line is an engineering implementation of ***Yu Ma Fen Qi Yang*** (《喻马分气阳》, 06-Qiyang, YMFQY), the first-dimension (Φ₁, physiological-pathological) volume of the **Yu Ma Fen (喻马分)** knowledge system. Yu Ma Fen Qi Yang lowers the four phenomena (wind / rain / thunder / lightning) of the Meteorological Yang-Mo Model (MMM) from macro weather to the microclimate field around the animal; within the system it is the **physical-environment interface layer** that supplies the environmental input presupposed by Songshu (time-series analysis) and Zhinan (spatial perception). This repository's M-HSI, normalized `r`, four levels, published level, measure effects, flywheel calibration, ticket layout and constant layer (`crate/contract/qy_*.json`) are taken from the corresponding sections of the original volume (cited throughout as "the source material"; e.g. D.4/D.5/D.8/D.9/D.12/D.13–D.26 and Appendix B); ticket headers keep the "《喻马分气阳》D.12 票面" mark.
+- **Scope here**: this line only automates environment assessment for the Qiyang volume — running the Qi Yang ticket (QYD) criteria, levels, measures and re-measurement checks as an unattended, offline-capable engine. It **analyses the environment only: it does not diagnose, prescribe for, or act on animals**. Animal-side diagnosis and treatment volumes of the system (Songshu, Zhinan, Yaoliao, Zhenjiu, Huashu, …) are out of scope.
+- **Side-channel indicators from other volumes**: `residence ANRI` (*Yu Ma Fen Yangzhai*, 10-Yangzhai, Φ₃), `guangxiang GPI` (*Yu Ma Fen Guangxiang*, 01-Guangxiang, Φ₃) and the `HCSI` defining equation come from other volumes of the system; this line computes them read-only as side channels and never uses them for grading. Where the source material gives no formula (e.g. `T_eq` / `T_wb`), none is invented.
+- **Source material is authoritative**: the original text is the sole authority; this repository is an engineering implementation plus copies of its data contracts. Where they differ, the original prevails. **The Yu Ma Fen source documents (including *Yu Ma Fen Qi Yang* and the other volumes) are not included in this repository**; the repository publishes code, test baselines and the sanitized dataset only (see §7).
+- **Honest limits**: some contract parameters remain demonstration priors (◇D) without institutional calibration (in the system's governance terms, A-level configs are granted by the adopting institution); this line does not claim A-level or production calibration.
 
 ---
 
