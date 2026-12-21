@@ -53,6 +53,9 @@ jobs:
         - 源码、NJ01 实测数据（脱敏）、中英文文档一并在此仓库
         - 开源包使用示例/占位配置，不含任何本地真实网段或凭据
         - 许可：AGPL-3.0-only
+
+        ## 与喻马分（Yu Ma Fen）体系的关系
+        本线是**喻马分**知识体系第一维度（Φ₁）分册 **《喻马分气阳》**（06-气阳，YMFQY）的工程实现：气阳把气象阳墨模型（MMM）的风、雨、雷、电四象从宏观天气降尺度为动物周身的微气候连续场，是体系内为宋术、指南等提供环境输入前提的物理环境接口层。本仓库只自动化气阳单（QYD）的环境判定——**只分析环境，不诊断动物、不处方、不作用于动物**；旁路展示的阳宅 ANRI、光相 GPI、HCSI 定义式来自体系其他分册，只读不参与判级。原文是唯一权威，**喻马分体系原文不包含在本仓库内**。详见仓库 README「与喻马分（Yu Ma Fen）体系的关系」。
     steps:
       - name: Fetch dist assets from the tagged commit and verify checksums
         run: |
@@ -81,5 +84,9 @@ jobs:
               --title "v0.2.0 — auto_env（engine v3.2-qy · contract QY-PC-1.1）" \
               --notes "$RELEASE_NOTES"
           fi
+          # Keep the published title/notes in sync with RELEASE_NOTES on every run.
+          gh release edit "$TAG" --repo "$GH_REPO" \
+            --title "v0.2.0 — auto_env（engine v3.2-qy · contract QY-PC-1.1）" \
+            --notes "$RELEASE_NOTES"
           gh release view "$TAG" --repo "$GH_REPO" --json url,assets \
             --jq '{url: .url, assets: [.assets[] | {name, size}]}'
