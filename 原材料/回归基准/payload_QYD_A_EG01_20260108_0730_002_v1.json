@@ -1,0 +1,163 @@
+{
+  "meta": {
+    "id": "QYD-A-EG01-20260108-0730-002-v1",
+    "type": "A",
+    "medium": "air",
+    "cluster": "Z2.1",
+    "site": "EG01/house_3",
+    "n_animals": 30000,
+    "subject": "蛋鸡舍冬季热分层与氨气处置单（D.16，多象并发）",
+    "grade": "C",
+    "pc_ver": "QY-PC-1.0",
+    "p_exp": 1.0
+  },
+  "composite": {
+    "S_QY": 0.845,
+    "status": "处置",
+    "level_group_calc": 3,
+    "level_group_issued": 3,
+    "level_group_symbol": "■3",
+    "issue_rules": []
+  },
+  "points": [
+    {
+      "id": "L1",
+      "objects": {
+        "cold": {
+          "r": 0.8182,
+          "level_calc": 3,
+          "critical": false
+        },
+        "NH3": {
+          "r": 0.7,
+          "level_calc": 3,
+          "critical": false
+        },
+        "wind": {
+          "r": 0.4,
+          "level_calc": 2,
+          "critical": false
+        },
+        "M_HSI": {
+          "r": -0.78,
+          "level_calc": 0,
+          "critical": false
+        }
+      },
+      "r": 0.8182,
+      "r_primary": 0.8182,
+      "level_calc": 3,
+      "critical": false,
+      "level_symbol": "■3"
+    },
+    {
+      "id": "L2",
+      "objects": {
+        "NH3": {
+          "r": 0.85,
+          "level_calc": 3,
+          "critical": false
+        },
+        "M_HSI": {
+          "r": -0.09,
+          "level_calc": 1,
+          "critical": false
+        }
+      },
+      "r": 0.85,
+      "r_primary": 0.85,
+      "level_calc": 3,
+      "critical": false,
+      "level_symbol": "■3"
+    },
+    {
+      "id": "L3",
+      "objects": {
+        "M_HSI": {
+          "r": 0.58,
+          "level_calc": 2,
+          "critical": false
+        },
+        "NH3": {
+          "r": 0.3,
+          "level_calc": 2,
+          "critical": false
+        },
+        "wind": {
+          "r": -0.2,
+          "level_calc": 1,
+          "critical": false
+        }
+      },
+      "r": 0.58,
+      "r_primary": 0.58,
+      "level_calc": 2,
+      "critical": false,
+      "level_symbol": "▲2"
+    },
+    {
+      "id": "barn",
+      "objects": {
+        "grad": {
+          "r": 0.9,
+          "level_calc": 3,
+          "critical": false
+        }
+      },
+      "r": 0.9,
+      "r_primary": 0.9,
+      "level_calc": 3,
+      "critical": false,
+      "level_symbol": "■3"
+    }
+  ],
+  "group": {
+    "level_calc": 3,
+    "level_issued": 3,
+    "p_exp": 1.0
+  },
+  "measures": [
+    {
+      "name": "循环风扇消热分层",
+      "quadrant": "T梯度↓",
+      "note": "2.8→0.8°C/m；笼具区避免直吹",
+      "code": "QM04"
+    },
+    {
+      "name": "调整机械通风",
+      "quadrant": "W↑,R气体↓",
+      "note": "冬季最小通风量与保温折中",
+      "code": "QM05"
+    },
+    {
+      "name": "保温",
+      "quadrant": "T↑",
+      "note": "防局部过热与火灾",
+      "code": "QM08"
+    }
+  ],
+  "_verdict": "■3 / S_QY=0.845 / 3措施",
+  "_expect": {
+    "r": {
+      "L1_cold": 0.82,
+      "L1_NH3": 0.7,
+      "L1_wind": 0.4,
+      "L2_NH3": 0.85,
+      "L3_M_HSI": 0.58,
+      "L3_NH3": 0.3,
+      "L3_wind": -0.2,
+      "barn_grad": 0.9
+    },
+    "level_calc": {
+      "L1": 3,
+      "L2": 3,
+      "L3": 2,
+      "barn": 3
+    },
+    "S_QY": 0.85,
+    "group_calc": 3,
+    "group_issued": 3,
+    "validation": "partial",
+    "note": "冷热并存多象并发；循环风扇+分时通风后梯度氨达标，顶层仍▲2→部分达标"
+  }
+}

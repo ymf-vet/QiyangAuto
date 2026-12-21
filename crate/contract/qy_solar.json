@@ -1,0 +1,21 @@
+{
+  "_note": "阳墨节气阈值修正（接入设计稿 项 D / 06-气阳 E.5.2 参考值，级 C，须本地多年标定）。取区间中值作演示 ◇D；不覆盖现有 5 份契约、不改 7 单回归。cold_tau_offset：冷预警温度阈值上调（正=更早预警，E.5.2 纪律①；加到 down_low 判据 cold 的 τ 上）；heat_tau_offset：热阈下调（负值；加到 down 判据 M_HSI 的 τ 上，如小暑 −1.5 → τ_MHSI −1.5）。未列出的节气取 default=0。",
+  "TERMS": ["xiaohan", "dahan", "lichun", "yushui", "jingzhe", "chunfen", "qingming", "guyu", "lixia", "xiaoman", "mangzhong", "xiazhi", "xiaoshu", "dashu", "liqiu", "chushu", "bailu", "qiufen", "hanlu", "shuangjiang", "lidong", "xiaoxue", "daxue", "dongzhi"],
+  "DELTA": {
+    "cold_tau_offset": {
+      "xiaohan": 2.5, "dahan": 2.5,
+      "lidong": 1.5, "xiaoxue": 1.5, "daxue": 1.5, "dongzhi": 1.5,
+      "lichun": 1.0, "yushui": 1.0, "jingzhe": 1.0,
+      "default": 0.0
+    },
+    "heat_tau_offset": {
+      "xiaoman": -0.75, "mangzhong": -0.75, "xiazhi": -0.75,
+      "xiaoshu": -1.5, "dashu": -1.5,
+      "liqiu": -0.75, "chushu": -0.75,
+      "default": 0.0
+    }
+  },
+  "GRADE": "C",
+  "SRC": "②",
+  "NOTE": "区间中值为演示 ◇D：小寒/大寒 2.0~3.0→2.5；立冬~冬至 1.0~2.0→1.5；立春~惊蛰 0.5~1.5→1.0；小满~夏至 0.5~1.0→−0.75；小暑/大暑 1.0~2.0→−1.5；立秋/处暑 0.5~1.0→−0.75；其余 0"
+}

@@ -1,0 +1,20 @@
+{
+  "_note": "D.6 QM 措施 → 环境设备动作映射（v0.2 影子模式：只记录「若要控制会发什么指令」，不真发；真控 v0.4 逐设备开封）◇ 演示映射，待现场设备台账标定",
+  "ACTUATORS": {
+    "QM01": {"device": "wet_curtain_pump", "action": "on", "duration_s": 600, "note": "湿帘/喷淋降温"},
+    "QM02": {"device": "fan_stage_2", "action": "on", "duration_s": 600, "note": "加大通风"},
+    "QM03": {"device": "evap_cooler", "action": "on", "duration_s": 600, "note": "蒸发冷却"},
+    "QM04": {"device": "air_mixer", "action": "on", "duration_s": 300, "note": "加强气流混合"},
+    "QM05": {"device": "fan_stage_3", "action": "on", "duration_s": 900, "note": "强排风降氨"},
+    "QM06": {"device": "exhaust_fan", "action": "on", "duration_s": 900, "note": "排风降尘降氨"},
+    "QM07": {"device": "wind_baffle", "action": "close", "duration_s": 600, "note": "挡风"},
+    "QM08": {"device": "heater", "action": "on", "duration_s": 900, "note": "加温"},
+    "QM09": {"device": "fan_stage_1", "action": "on", "duration_s": 600, "note": "基础通风"},
+    "QM10": {"device": "fan_stage_1", "action": "on", "duration_s": 300, "note": "短时通风"},
+    "QM11": {"device": "circulation_fan", "action": "on", "duration_s": 300, "note": "内循环"},
+    "QM12": {"device": "fan_stage_2", "action": "on", "duration_s": 600, "note": "通风+降氨"},
+    "QM13": {"device": "shade_screen", "action": "close", "duration_s": 1800, "note": "遮阳"},
+    "QM14": {"device": "aerator", "action": "on", "duration_s": 900, "note": "增氧"},
+    "QM15": {"device": "water_chiller", "action": "on", "duration_s": 900, "note": "降温+增氧"}
+  }
+}

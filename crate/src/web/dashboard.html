@@ -1,0 +1,1301 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>气阳环境自动化线 · 看板</title>
+<style>
+/* ===== 浅色中国水墨风主题（风雨雷电源自传统） ===== */
+:root{
+  --paper:#f6f1e6; --paper2:#efe8d8; --card:#fbf8f0;
+  --ink:#101a22; --ink2:#22303a; --ink3:#3f505c; --ink4:#5a6b76;
+  --line:#c9bfa7; --line2:#ddd4c0;
+  --cinnabar:#b23a2b;      /* 朱砂 */
+  --cinnabar2:#c9503c;
+  --jade:#2f7a66;          /* 青绿/松烟 */
+  --indigo:#2c4a6b;        /* 靛青 */
+  --gold:#a9792c;          /* 赭石/藤黄 */
+  --l0:#7d8a93; --l1:#b98a1e; --l2:#c0561f; --l3:#b23a2b;
+  --l0bg:rgba(125,138,147,.12); --l1bg:rgba(185,138,30,.14); --l2bg:rgba(192,86,31,.14); --l3bg:rgba(178,58,43,.14);
+  --l0fg:#5b6a73; --l1fg:#8a6412; --l2fg:#9a4214; --l3fg:#9c2a1e;
+  --ok:#2f7a66; --bad:#b23a2b;
+  --shadow:0 8px 22px -14px rgba(60,45,20,.45);
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{
+  font-family:"Songti SC","Noto Serif SC","Source Han Serif SC",Georgia,"SimSun",serif;
+  font-weight:600;margin:0;color:var(--ink);background:var(--paper);
+  background-image:
+    radial-gradient(900px 420px at 10% -12%, rgba(44,74,107,.08), transparent 60%),
+    radial-gradient(760px 380px at 92% 0%, rgba(47,122,102,.07), transparent 62%),
+    radial-gradient(700px 340px at 50% 118%, rgba(169,121,44,.07), transparent 60%),
+    linear-gradient(180deg,#f8f4ea 0%,#f4efe2 55%,#f6f1e6 100%);
+  background-attachment:fixed;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+header{
+  position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:10px 18px;background:rgba(248,244,234,.9);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);box-shadow:0 2px 10px -8px rgba(80,60,30,.5);
+}
+header .title{font-weight:700;font-size:17px;letter-spacing:1px;color:var(--ink)}
+header .title .seal{display:inline-block;width:22px;height:22px;border-radius:4px;background:var(--cinnabar);color:#fff;font-size:12px;line-height:22px;text-align:center;margin-right:2px;vertical-align:-2px;box-shadow:0 2px 6px -2px rgba(178,58,43,.6)}
+header .spacer{flex:1}
+.badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:12px;color:var(--ink2);background:rgba(255,253,248,.7);border:1px solid var(--line)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink4);margin-right:5px;vertical-align:middle}
+.dot.on{background:var(--jade);box-shadow:0 0 0 3px rgba(47,122,102,.16)}
+.dot.off{background:var(--cinnabar);box-shadow:0 0 0 3px rgba(178,58,43,.16)}
+.small{font-size:12px;color:var(--ink3);font-weight:600}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace}
+main{padding:14px 16px 40px;display:grid;gap:14px;max-width:1280px;margin:0 auto}
+h2{font-size:13.5px;margin:0 0 8px;color:var(--ink2);font-weight:800;letter-spacing:1.2px}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.card::before{content:"";position:absolute;left:0;top:0;height:1px;width:100%;background:linear-gradient(90deg,transparent,rgba(44,74,107,.35),rgba(178,58,43,.28),transparent)}
+.card.wide{grid-column:1/-1}
+header .clockbox{display:inline-flex;align-items:baseline;gap:6px}
+header #hdr-clock{font-size:14px;color:var(--ink);font-weight:700;letter-spacing:.3px;font-variant-numeric:tabular-nums}
+.badge.ntp-ok{color:#1f6b4f;border-color:rgba(47,122,102,.5);background:rgba(47,122,102,.08)}
+.badge.ntp-bad{color:#9c2a1e;border-color:rgba(178,58,43,.5);background:rgba(178,58,43,.08)}
+
+/* ── 关键数字横幅（屏一顶） ── */
+.banner{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}
+.kpi{flex:1 1 130px;min-width:118px;padding:10px 12px;border-radius:10px;background:rgba(255,253,248,.9);border:1px solid var(--line);position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;right:-26px;top:-26px;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle, rgba(44,74,107,.08), transparent 70%);pointer-events:none}
+.kpi .k{font-size:12px;color:var(--ink2);letter-spacing:.5px;font-weight:700}
+.kpi .v{font-size:23px;font-weight:900;margin-top:2px;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
+.kpi .s{font-size:11.5px;color:var(--ink2);margin-top:2px;font-weight:700}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;border-radius:10px 0 0 10px;background:transparent}
+.kpi.lv0::before{background:var(--l0)} .kpi.lv1::before{background:var(--l1)} .kpi.lv2::before{background:var(--l2)} .kpi.lv3::before{background:var(--l3)}
+.kpi-sqy-wrap{display:flex;align-items:center;gap:10px}
+.kpi .sqy-dial{position:relative;flex:none;width:64px;height:64px}
+.kpi .sqy-dial svg{width:64px;height:64px;transform:rotate(-90deg)}
+.kpi .sqy-dial .v{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+.kpi .note{font-size:11px;color:var(--ink3);margin-top:4px;font-weight:600;padding-top:4px;border-top:1px dashed var(--line2);line-height:1.45}
+.kpi .q{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:rgba(44,74,107,.12);color:var(--indigo);font-size:10px;font-weight:700;cursor:help;vertical-align:1px;margin-left:2px}
+.lvl{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:40px;border-radius:8px;font-size:20px;font-weight:800;color:#fff;letter-spacing:.5px}
+.lvl.l0{background:linear-gradient(180deg,#9aa6ad,#7d8a93)}
+.lvl.l1{background:linear-gradient(180deg,#d6a52f,#b98a1e)}
+.lvl.l2{background:linear-gradient(180deg,#d9713a,#c0561f)}
+.lvl.l3{background:linear-gradient(180deg,#c9503c,#b23a2b)}
+
+/* ── 屏二：四象 ── */
+.section-title{display:flex;align-items:baseline;gap:10px;margin:6px 2px 0}
+.section-title .cn{font-size:18px;font-weight:800;letter-spacing:2px;color:var(--ink)}
+.section-title .en{font-size:11px;color:var(--ink4);letter-spacing:1px}
+.section-title .hint{font-size:12px;color:var(--ink3);margin-left:auto}
+.xiang-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.xiang-grid{grid-template-columns:1fr}}
+.xiang{
+  border:1px solid var(--line);border-radius:12px;padding:12px 14px 10px;background:rgba(255,253,248,.92);
+  position:relative;overflow:hidden;display:flex;flex-direction:column;gap:8px;
+}
+.xiang::after{content:"";position:absolute;right:-24px;bottom:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle, rgba(44,74,107,.05), transparent 70%);pointer-events:none}
+.xiang-top{display:flex;align-items:center;gap:10px}
+.xiang-ic{flex:none;width:46px;height:46px}
+.xiang-ic svg{width:46px;height:46px;display:block}
+.xiang-mid{flex:1;min-width:0}
+.xiang-mid .nm{display:flex;align-items:baseline;gap:6px;font-weight:800;font-size:15px;color:var(--ink);white-space:nowrap}
+.xiang-mid .nm .phy{font-size:11.5px;font-weight:600;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.xiang-mid .st{margin-top:3px;font-size:12px;font-weight:800;letter-spacing:.5px}
+.xiang .xstate{margin-left:auto;font-size:11.5px;padding:1px 8px;border-radius:999px;font-weight:800;border:1px solid transparent;white-space:nowrap;flex:none}
+.gauge{position:relative;flex:none;width:78px;height:78px}
+.gauge svg{width:78px;height:78px;display:block;transform:rotate(-90deg)}
+.gauge .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.gauge .val b{font-size:19px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+.gauge .val i{font-size:9.5px;font-style:normal;color:var(--ink3);font-weight:700}
+.gauge .val.none b{font-size:13px;color:var(--ink3)}
+.xiang .xline{font-size:13.5px;color:var(--ink);line-height:1.5;font-weight:700;flex:1}
+.xiang .xnum{font-size:11.5px;color:var(--ink3);font-weight:600}
+.xiang.s0{border-color:var(--line)} .xiang.s0 .xiang-mid .st{color:var(--l0fg)}
+.xiang.s0 .xstate{background:var(--l0bg);color:var(--l0fg);border-color:rgba(125,138,147,.3)}
+.xiang.s1{border-color:rgba(185,138,30,.55);box-shadow:0 6px 18px -14px rgba(185,138,30,.8)} .xiang.s1 .xiang-mid .st{color:var(--l1fg)}
+.xiang.s1 .xstate{background:var(--l1bg);color:var(--l1fg);border-color:rgba(185,138,30,.4)}
+.xiang.s2{border-color:rgba(192,86,31,.55);box-shadow:0 6px 18px -14px rgba(192,86,31,.8)} .xiang.s2 .xiang-mid .st{color:var(--l2fg)}
+.xiang.s2 .xstate{background:var(--l2bg);color:var(--l2fg);border-color:rgba(192,86,31,.45)}
+.xiang.s3{border-color:rgba(178,58,43,.6);box-shadow:0 6px 20px -12px rgba(178,58,43,.85)} .xiang.s3 .xiang-mid .st{color:var(--l3fg)}
+.xiang.s3 .xstate{background:var(--l3bg);color:var(--l3fg);border-color:rgba(178,58,43,.5)}
+.xiang.dim{opacity:.86}
+.xiang.dim .xiang-ic{opacity:.45}
+.xiang.dim .gauge{opacity:.55}
+/* 四象态势条：四色并列，一眼看四象轻重 */
+.xiang-strip{display:flex;gap:6px;margin-top:8px;height:10px}
+.xiang-strip .seg{flex:1;height:8px;border-radius:4px;background:rgba(120,130,140,.18);overflow:hidden;position:relative}
+.xiang-strip .seg i{display:block;height:100%;border-radius:4px}
+.xiang-strip .seg.s0 i{background:var(--l0)} .xiang-strip .seg.s1 i{background:var(--l1)} .xiang-strip .seg.s2 i{background:var(--l2)} .xiang-strip .seg.s3 i{background:var(--l3)}
+
+/* ── 表格/通用 ── */
+.tag{display:inline-block;padding:0 8px;border-radius:999px;font-size:11px;color:var(--ink2);margin:2px 4px 2px 0;background:rgba(44,74,107,.07);border:1px solid rgba(44,74,107,.16)}
+.tag.l0{background:var(--l0bg);color:var(--l0fg);border-color:rgba(125,138,147,.3)}
+.tag.l1{background:var(--l1bg);color:var(--l1fg);border-color:rgba(185,138,30,.35)}
+.tag.l2{background:var(--l2bg);color:var(--l2fg);border-color:rgba(192,86,31,.4)}
+.tag.l3{background:var(--l3bg);color:var(--l3fg);border-color:rgba(178,58,43,.45)}
+.tag.ok{background:rgba(47,122,102,.12);color:var(--jade);border-color:rgba(47,122,102,.35)}
+.tag.bad{background:var(--l3bg);color:var(--l3fg);border-color:rgba(178,58,43,.45)}
+.tag.mut{background:rgba(120,130,140,.08);color:var(--ink3);border-color:var(--line2)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:5px 7px;border-bottom:1px solid var(--line2);color:var(--ink);vertical-align:top}
+th{color:var(--ink2);font-weight:800;font-size:12px;position:sticky;top:0;background:var(--card);z-index:1}
+tr.rowhover:hover td{background:rgba(44,74,107,.05);cursor:pointer}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.sel td{background:rgba(44,74,107,.08)}
+pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-all;font-size:11.5px;color:var(--ink2);font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.scroll{max-height:330px;overflow:auto;scrollbar-width:thin;scrollbar-color:#c9bfa9 transparent}
+.scroll::-webkit-scrollbar{width:8px;height:8px}
+.scroll::-webkit-scrollbar-thumb{background:#cfc5ae;border-radius:4px}
+.scroll.tall{max-height:420px}
+textarea{width:100%;background:#fffdf8;color:var(--ink2);border:1px solid var(--line);border-radius:8px;padding:7px;font-size:12px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+textarea:focus,input:focus{outline:2px solid rgba(44,74,107,.35);outline-offset:1px}
+button{background:#fffdf8;color:var(--ink2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:12.5px;font-weight:600;font-family:inherit;transition:background .15s,box-shadow .15s}
+button:hover{background:#f2ece0;box-shadow:0 2px 8px -4px rgba(80,60,30,.4)}
+button.ghost{background:transparent;color:var(--ink3)}
+button.sm{padding:3px 8px;font-size:11.5px}
+button.on{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.chart{height:120px;display:block;width:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:2px 0 6px;font-size:12px;font-weight:800;color:#101a22}
+.legend .lg{display:inline-flex;align-items:center;gap:5px}
+.legend .lg i{display:inline-block;width:14px;height:4px;border-radius:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.chip{cursor:pointer;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:#fffdf8;color:var(--ink3);font-size:11.5px}
+.chip.on{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.filt{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.live-help{font-size:12px;color:var(--ink2);line-height:1.6;margin:0 0 8px;padding:7px 10px;border-radius:8px;background:rgba(44,74,107,.06);border:1px solid var(--line2);font-weight:600}
+.live-help b{color:var(--ink);font-weight:800}
+.dot3{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:1px;margin-right:2px}
+#live td,#live th{white-space:nowrap}
+#live th:nth-child(2),#live td:nth-child(2){white-space:nowrap;min-width:74px}
+#live td:nth-child(7){white-space:normal;min-width:110px}
+#live td:nth-child(3){white-space:normal;min-width:120px}
+#live .mono{font-size:11px}
+.filt input{background:#fffdf8;color:var(--ink2);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:11.5px;width:130px}
+input[type="checkbox"]{accent-color:var(--indigo)}
+.errbox{margin-top:2px;padding:6px 10px;border-radius:8px;border:1px solid rgba(178,58,43,.4);background:rgba(178,58,43,.06);color:var(--l3fg);font-size:12px;display:none}
+.act{display:flex;align-items:center;gap:10px;margin:6px 0;padding:9px 11px;border-radius:10px;background:rgba(255,253,248,.95);border:1px solid var(--line);box-shadow:0 1px 0 rgba(160,150,130,.15)}
+.act.first{border-color:rgba(178,58,43,.45);background:linear-gradient(180deg,#fffdf8,#fdf5ee)}
+.act.hand{border-style:dashed;background:rgba(246,241,230,.7)}
+.act-num{flex:none;width:24px;height:24px;border-radius:50%;background:var(--cinnabar);color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.act.hand .act-num{background:var(--indigo)}
+.act-body{flex:1;min-width:0}
+.act-title{font-size:14px;font-weight:800;color:var(--ink);line-height:1.35}
+.act-sub{font-size:11.5px;color:var(--ink3);font-weight:600;margin-top:2px;line-height:1.4}
+.act-code{flex:none;font-size:11px;color:var(--ink3);font-weight:700;background:rgba(44,74,107,.07);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.act .tag{font-weight:700}
+.switch{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink3);cursor:pointer;user-select:none;margin-top:2px;background:transparent;border:none;padding:2px 0}
+.switch:hover{color:var(--ink);background:transparent;box-shadow:none}
+.switch .arr{display:inline-block;transition:transform .25s}
+.switch.open .arr{transform:rotate(180deg)}
+details.pro{margin-top:10px;border-top:1px dashed var(--line);padding-top:6px}
+details.pro summary{cursor:pointer;font-size:12.5px;color:var(--ink2);list-style:none;user-select:none;font-weight:600}
+details.pro summary::before{content:"▸ "}
+details.pro[open] summary::before{content:"▾ "}
+details.pro summary::-webkit-details-marker{display:none}
+.objbar{display:flex;flex-direction:column;gap:5px;margin-top:2px}
+.objrow{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.objrow .nm{width:86px;color:var(--ink);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.objrow .bar{flex:1;height:7px;background:rgba(200,190,170,.4);border-radius:5px;overflow:hidden}
+.objrow .bar i{display:block;height:100%;border-radius:5px;background:var(--l1)}
+.objrow .bar i.l0{background:var(--l0)} .objrow .bar i.l1{background:var(--l1)} .objrow .bar i.l2{background:var(--l2)} .objrow .bar i.l3{background:var(--l3)}
+.objrow .rv{width:52px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.objrow .lv{width:34px;text-align:center;font-weight:700}
+/* 屏三起的专业层：默认隐藏，点“展开专业视图”后显示 */
+.grid2{display:grid;gap:14px;grid-template-columns:1.05fr 1fr;align-items:start}
+@media (max-width:920px){.grid2{grid-template-columns:1fr}}
+</style>
+</style></head><body>
+<header>
+  <span class="title">气阳环境自动化线 · 看板</span>
+  <span class="badge"><span class="dot" id="dot"></span><span id="conn">连接中…</span></span>
+  <span class="badge" id="hdr-site" title="serve --site">站点 —</span>
+  <span class="badge" id="hdr-cfg" title="生效配置版本">配置 —</span>
+  <span class="spacer"></span>
+  <span class="clockbox" title="当前时间（服务器时钟，秒级）"><span class="mono" id="hdr-clock">—</span><span class="small mono" id="hdr-tz">—</span></span>
+  <span class="badge" id="hdr-ntp" title="服务器 NTP 对时状态">NTP —</span>
+  <button class="ghost sm" id="btn-refresh" title="立即刷新">↻ 刷新</button>
+  <button class="ghost sm" id="btn-res-on" title="显示/隐藏「⑧ 厩舍阳宅」旁路卡片（默认关；只读，不进判级）">⑧ 厩舍阳宅</button>
+</header>
+<main>
+  <div class="errbox" id="errbox"></div>
+
+  <!-- 屏一顶：关键数字横幅（原结构：六个 KPI） -->
+  <section class="card wide">
+    <div class="banner" id="banner">
+      <div class="kpi" id="kpi-calc"><div class="k">计算级 <span class="q" title="系统按现场数据算出来的环境等级，4 级：0 正常、1 关注、2 警戒、3 处置">?</span></div><div class="v"><span class="lvl l0" id="k-calc">?</span></div><div class="s" id="k-calc-s">—</div><div class="note">按现场数据算出的环境等级</div></div>
+      <div class="kpi" id="kpi-issued"><div class="k">发布级 <span class="q" title="实际对外发布的等级：缺测/有据时会比计算级更高，更保守">?</span></div><div class="v"><span class="lvl l0" id="k-issued">?</span></div><div class="s" id="k-issued-s">—</div><div class="note">实际对外发布的等级（可能上调）</div></div>
+      <div class="kpi" id="kpi-sqy"><div class="k">风险指数 S_QY <span class="q" title="0~1 之间，越高越危险；反映最严重那一项的程度">?</span></div><div class="v" id="k-sqy">—</div><div class="s" id="k-sqy-s">—</div><div class="note">0 安全 ←→ 1 危险（越高越危险）</div></div>
+      <div class="kpi"><div class="k">单据状态 <span class="q" title="这张建议单走到哪一步了：草稿/待批/已批准/进行中/完成/已验证/关闭">?</span></div><div class="v" style="font-size:17px" id="k-state">—</div><div class="s" id="k-state-s">—</div><div class="note" id="k-state-note">这张建议单走到哪一步了</div></div>
+      <div class="kpi"><div class="k">数据新鲜度 <span class="q" title="现场数据是不是最新的：新鲜/滞后/缺测；缺测时结论偏保守">?</span></div><div class="v" style="font-size:17px" id="k-fresh">—</div><div class="s" id="k-fresh-s">—</div><div class="note" id="k-fresh-note">现场数据是不是最新的</div></div>
+      <div class="kpi"><div class="k">读数 / 决策 <span class="q" title="累计收到的现场读数条数 / 累计生成的环境判断条数">?</span></div><div class="v" id="k-counts">—</div><div class="s" id="k-counts-s">—</div><div class="note">累计收到读数 / 生成判断</div></div>
+    </div>
+  </section>
+
+  <!-- 24 小时趋势小图 -->
+  <section class="card wide" id="trend-card">
+    <div class="bar-top"><h2>24 小时趋势 <span class="small">（等级与风险指数随时间变化）</span></h2><span class="small" id="trend-hint">—</span></div>
+    <div id="trend-box"><div id="trend-legend" class="legend"></div><canvas id="trend-chart" style="width:100%;height:172px;display:block"></canvas></div>
+  </section>
+
+  <!-- 屏一下：左四象建议 / 右实时读数（原结构） -->
+  <div class="grid2">
+    <section class="card">
+      <div class="bar-top"><h2>① 最新建议</h2><span class="small mono" id="sg-qyd">—</span></div>
+      <div id="sg-plain" class="small" style="margin-bottom:8px">加载中…</div>
+      <div id="sg-xiang" class="xiang-grid"></div>
+      <div class="xiang-strip" id="sg-xiang-strip"></div>
+      <h2 style="margin-top:12px">该怎么做</h2>
+      <div class="small" id="act-help" style="margin-bottom:4px">按顺序做即可，做完隔一段时间再看读数有没有好转。</div>
+      <div id="sg-actions"><span class="small">—</span></div>
+      <div id="sg-rules" style="margin-top:8px"></div>
+      <details id="sg-pro" class="pro">
+        <summary>专业视图（判据代码 · r · 分级 · 原始字段）</summary>
+        <div id="sg-head" class="small" style="margin-bottom:6px">—</div>
+        <h2 style="margin-top:8px">触发判据</h2>
+        <div id="sg-triggers"><span class="small">—</span></div>
+        <h2 style="margin-top:10px">措施（D.6）</h2>
+        <div id="sg-measures"><span class="small">—</span></div>
+        <h2 style="margin-top:10px">判据分级</h2>
+        <div id="sg-points"><span class="small">—</span></div>
+        <div id="sg-side" style="margin-top:6px"></div>
+      </details>
+    </section>
+
+    <section class="card">
+      <div class="bar-top"><h2>② 实时读数 <span class="small">（现场传感器最新数值）</span></h2>
+        <div class="row"><button class="sm" id="btn-live" title="自动刷新读数">自动刷新</button><button class="sm ghost" id="btn-live-now">立即刷新</button></div></div>
+      <div class="live-help">这是现场设备自动报上来的最新数值。<b>现场实测</b>用来判断环境好坏；<b>气象参考</b>来自天气预报，只作对照、不参与判断。</div>
+      <div class="filt" id="live-filt">
+        <span class="chip on" data-pt="all">全部</span>
+        <span class="chip" data-pt="P1">仅现场实测</span>
+        <span class="chip" data-pt="WX">仅气象参考</span>
+        <input id="live-q" placeholder="搜指标名" title="按指标名过滤">
+      </div>
+      <div id="live-box"><div id="live-legend" class="legend"></div><div id="live-chart" class="small" style="margin-bottom:2px"></div><div class="small" style="color:#101a22;font-weight:800;margin-bottom:4px">最近读数走势（各指标独立缩放，仅看趋势）</div></div>
+      <div class="scroll" style="max-height:310px"><table id="live"><thead><tr><th>时间</th><th>在哪测的</th><th>测了什么</th><th class="num">读数</th><th>单位</th><th>来源</th><th>意思是</th></tr></thead><tbody></tbody></table></div>
+    </section>
+  </div>
+
+  <!-- 第二屏起：专业 / 审计（往后加，不占第一屏） -->
+  <section class="card wide" id="card-sites" style="display:none">
+    <div class="bar-top"><h2>▣ 站点总览（同库多站点：按站点折叠）</h2>
+      <div class="row"><span class="small" id="sites-hint"></span><button class="sm ghost" id="btn-sites">刷新站点</button></div></div>
+    <div id="sites-body" class="scroll" style="max-height:260px"></div>
+  </section>
+
+  <section class="card">
+    <div class="bar-top"><h2>③ 最近决策</h2><div class="row small">点行看 payload · <span id="dec-count">—</span></div></div>
+    <div class="scroll tall">
+      <table id="dec"><thead><tr><th>时间</th><th>单据</th><th>状态</th><th>计算级</th><th>发布级</th><th class="num">S_QY</th><th>规则</th><th>轨迹</th></tr></thead><tbody></tbody></table>
+    </div>
+    <pre id="dec-payload" style="display:none;border-top:1px solid var(--line2);padding-top:6px;margin-top:6px"></pre>
+  </section>
+
+  <section class="card">
+    <div class="bar-top"><h2>④ 候选配置导入（人工闸：先回放对比，再勾选确认导入）</h2></div>
+    <textarea id="cand" rows="4" placeholder="粘贴候选配置 JSON（auto_env.candidate/v1）"></textarea>
+    <label style="font-size:12px;display:block;margin:6px 0"><input type="checkbox" id="confirm"> 我已看过回放对比，确认导入为新配置版本（B5 改进权留人）</label>
+    <div class="row"><button id="imp">回放 / 导入</button><span class="small" id="cfg-active"></span></div>
+    <pre id="impout">—</pre>
+  </section>
+
+  <section class="card">
+    <div class="bar-top"><h2>⑤ 影子指令 / 设备事件（只记不发）</h2><span class="small">device_events 最近 50 条</span></div>
+    <div class="scroll" style="max-height:220px"><table id="dev"><thead><tr><th>时间</th><th>设备</th><th>状态</th><th>规则</th><th>证据</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="card">
+    <div class="bar-top"><h2>⑥ 数据库备份 <span class="small">（SQLite 在线备份 / 下载快照）</span></h2>
+      <div class="row"><button class="sm" id="btn-backup">立即备份</button><button class="sm ghost" id="btn-backup-dl">下载当前快照</button></div></div>
+    <div class="small" id="bk-state" style="margin-bottom:6px">加载中…</div>
+    <div id="bk-out" class="small" style="margin-bottom:6px">—</div>
+    <div class="scroll" style="max-height:170px"><table id="bk"><thead><tr><th>备份文件</th><th class="num">大小</th><th>时间</th></tr></thead><tbody></tbody></table></div>
+    <details class="pro" style="margin-top:6px"><summary>命令行 / 本机脚本</summary>
+      <pre style="white-space:pre-wrap;font-size:11.5px">本机拉取到 backups/： bash backup_db.sh            （remote nj；flux 换参数）
+只备份本机副本：       bash backup_db.sh local nj
+命令行在线备份：       auto_env --backup --db SRC --to DST</pre></details>
+  </section>
+
+  <section class="card" id="card-res" style="display:none">
+    <div class="bar-top"><h2>⑧ 厩舍阳宅 <span class="small">（S4 旁路 ANRI；默认关，不进判级、不进 QYD）</span></h2>
+      <div class="row"><span class="small">簇</span>
+        <span class="chip on" data-res-cluster="Z1.1">Z1.1 马</span>
+        <span class="chip" data-res-cluster="Z1.2">Z1.2 牛</span>
+        <button class="sm" id="btn-res">计算</button>
+        <button class="sm ghost" id="btn-res-off" title="隐藏本卡（只读旁路，不影响判级）">关闭</button></div></div>
+    <div class="small" id="res-state" style="margin-bottom:6px">静态项走「阳宅静态参数」（residence add，medium=residence 读数）；动态项复用现场 T/RH/NH3/风速读数。</div>
+    <div id="res-out" class="small">—</div>
+    <div id="res-dims" style="margin-top:8px"></div>
+  </section>
+
+  <section class="card">
+    <div class="bar-top"><h2>⑦ 说明</h2></div>
+    <pre>数据：GET /api/state（最新建议）、GET /api/decisions（决策列表，含 payload）、GET /api/readings（最近读数）、GET /api/summary（库内计数/水位线/生效配置）、GET /config、GET /api/backup（备份状态）、GET /api/residence（阳宅旁路）、GET /api/hcsi（HCSI 旁路）、GET /api/guangxiang（光相 GPI 模型 B1，degraded）。
+备份：GET /api/backup（状态+最近备份）、POST /api/backup（立即在线备份）、GET /api/backup/download（下载一致快照 .db）。
+实时：/events（SSE 长连接，新决策实时推送，15s 心跳）。读数入口：POST /events（带 --profile 时自动判级）。
+边界：环境建议，不作用于动物；非诊断非处方。</pre>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const LV_NAME = ['○0 正常','◐1 关注','▲2 警戒','■3 处置'];
+const LV_SYM  = ['○0','◐1','▲2','■3'];
+const LV_CLASS = ['l0','l1','l2','l3'];
+const MEASURE_NAME = {QM01:'湿帘/喷淋降温',QM02:'加大通风',QM03:'蒸发冷却',QM04:'气流混合',QM05:'强排风降氨',QM06:'排风降尘降氨',QM07:'挡风',QM08:'加温',QM09:'基础通风',QM10:'短时通风',QM11:'内循环',QM12:'通风+降氨',QM13:'遮阳',QM14:'增氧',QM15:'降温+增氧',HANDOVER_VET:'转交兽医',HANDOVER_PHI3:'转交协作线'};
+let lastSettings = {site:'', profile:'', points:[]};
+let lastSummary = null;
+let liveTimer = null;
+let liveOn = false;
+
+function fmtTs(ms){
+  // 数据时间戳为分钟级（Open-Meteo current 只到分钟）；不显示秒位，避免“伪秒级”精度
+  if(!ms && ms !== 0) return '—';
+  try{ return new Date(Number(ms)).toLocaleString('zh-CN',{hour12:false,month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+  catch(e){ return String(ms); }
+}
+function fmtAgo(ms){
+  if(ms===null||ms===undefined) return '';
+  const d = Date.now() - Number(ms);
+  if(!isFinite(d)) return '';
+  const m = Math.floor(d/60000);
+  if(m < 1) return '刚刚';
+  if(m < 60) return m + ' 分钟前';
+  const h = Math.floor(m/60);
+  if(h < 48) return h + ' 小时前';
+  return Math.floor(h/24) + ' 天前';
+}
+function tzLabel(){ const off = -new Date().getTimezoneOffset(); const sign = off>=0?'+':'-'; const a = Math.abs(off); const hh=String(Math.floor(a/60)).padStart(2,'0'); const mm=String(a%60).padStart(2,'0'); return 'UTC' + sign + hh + ':' + mm; }
+function showErr(msg){ const e = $('errbox'); if(!e) return; if(msg){ e.textContent = msg; e.style.display='block'; } else { e.style.display='none'; } }
+function fmtNum(v, d){ if(v===null||v===undefined||Number.isNaN(Number(v))) return '—'; const n=Number(v); return n.toFixed(d===undefined?2:d); }
+function esc(s){ return String(s===undefined||s===null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function lvlSym(l){ l=Number(l)||0; return LV_SYM[Math.min(3,Math.max(0,l))]; }
+function lvlClass(l){ l=Number(l)||0; return LV_CLASS[Math.min(3,Math.max(0,l))]; }
+
+
+// 风险指数 S_QY 环形表盘（0 安全 → 1 危险）
+function renderSqyDial(rawSqy, sqy){
+  const host = $('k-sqy'); if(!host) return;
+  const ok = rawSqy !== null && rawSqy !== undefined && isFinite(sqy) && sqy >= 0;
+  const pct = ok ? Math.max(0, Math.min(1, sqy)) : 0;
+  const lv = !ok ? 0 : (sqy >= 0.9 ? 3 : (sqy >= 0.7 ? 2 : (sqy >= 0.4 ? 1 : 0)));
+  const col = ['var(--l0)','var(--l1)','var(--l2)','var(--l3)'][lv];
+  const R = 26, C = 2*Math.PI*R, dash = C * 0.75, on = dash * pct;
+  host.innerHTML = '<div class="kpi-sqy-wrap"><div class="sqy-dial">'+
+    '<svg viewBox="0 0 64 64">'+
+      '<circle cx="32" cy="32" r="'+R+'" stroke="rgba(120,130,140,.22)" stroke-width="6" fill="none" stroke-dasharray="'+dash.toFixed(1)+' '+C.toFixed(1)+'" stroke-linecap="round"/>'+
+      '<circle cx="32" cy="32" r="'+R+'" stroke="'+col+'" stroke-width="6" fill="none" stroke-dasharray="'+on.toFixed(1)+' '+C.toFixed(1)+'" stroke-linecap="round"/>'+
+    '</svg><div class="v">'+(ok ? sqy.toFixed(2) : '—')+'</div></div>'+
+    '<div style="font-size:11px;color:var(--ink3);font-weight:700;line-height:1.4">'+(ok ? (lv===3?'偏高':lv===2?'中高':lv===1?'中等':'安全') : '暂无法评估')+'</div></div>';
+}
+// —— 顶部横幅 ——
+function renderBanner(st, summary){
+  if(!st || st.status === 'no_decisions_yet'){
+    $('k-calc').textContent='—'; $('k-issued').textContent='—'; $('k-sqy').textContent='—';
+    $('k-state').textContent='—'; $('k-fresh').textContent='—';
+    $('k-calc-s').textContent='尚无决策'; $('k-issued-s').textContent='尚无决策'; $('k-sqy-s').textContent='—';
+    $('k-state-s').textContent='—'; $('k-fresh-s').textContent='—';
+    return;
+  }
+  const lc = Number(st.level_calc!==undefined?st.level_calc:0);
+  const li = Number(st.level_group_issued!==undefined?st.level_group_issued:0);
+  setLvl('k-calc', lc); setLvl('k-issued', li);
+  setKpiLv('kpi-calc', lc); setKpiLv('kpi-issued', li);
+  $('k-calc-s').textContent = LV_NAME[Math.min(3,Math.max(0,lc))];
+  $('k-issued-s').textContent = LV_NAME[Math.min(3,Math.max(0,li))] + (st.issue_rules && st.issue_rules.length ? ' · 有缺测上调' : ' · 与计算级一致');
+  const rawSqy = st.S_QY !== undefined ? st.S_QY : st.s_qy;
+  const sqy = Number(rawSqy);
+  renderSqyDial(rawSqy, sqy);
+  $('k-sqy-s').textContent = !isFinite(sqy) || sqy < 0 ? '暂无法评估' : (sqy >= 0.9 ? '偏高，需要处理' : (sqy >= 0.7 ? '中等，需留意' : '正常范围'));
+  // 单据状态（英文状态 → 中文）
+  const stateCn = { DRAFT:'草稿', PENDING_APPROVAL:'待审批', APPROVED:'已批准', IN_PROGRESS:'执行中', COMPLETED:'已完成', VERIFIED:'已复核', CLOSED:'已关闭', REJECTED:'已驳回', CANCELLED:'已取消', FAILED:'执行失败', ROLLED_BACK:'已回滚', ESCALATED:'已升级' };
+  $('k-state').textContent = stateCn[st.state] || st.state || '—';
+  $('k-state-s').textContent = st.track === 'single' ? '单轮评估' : (st.track || '');
+  // 数据新鲜度
+  const fr = st.data_freshness || (st.freshness) || '—';
+  const frCn = { fresh:'最新', stale:'滞后', missing:'有缺测' };
+  $('k-fresh').textContent = frCn[fr] || fr;
+  $('k-fresh').style.color = fr === 'fresh' ? 'var(--ok)' : (fr === 'missing' ? 'var(--bad)' : 'var(--l1)');
+  $('k-fresh-s').textContent = st.manual_review_required ? '需人工复核' : (st.grade ? '置信等级 ' + st.grade : '');
+  if(summary){
+    $('k-counts').textContent = (summary.counts ? summary.counts.readings : '—') + ' / ' + (summary.counts ? summary.counts.decisions : '—');
+    $('k-counts-s').textContent = '数据截至 ' + fmtTs(summary.watermark_ts) + '（' + fmtAgo(summary.watermark_ts) + '）· 异常 ' + ((summary.counts ? summary.counts.lateness : 0) + (summary.counts ? summary.counts.clock_events : 0)) + ' 条';
+    $('hdr-cfg').textContent = '配置 ' + (summary.active_config_version || '契约默认（QY-PC-1.1）');
+    $('cfg-active').textContent = '当前生效：' + (summary.active_config_version || '契约默认（QY-PC-1.1）');
+  }
+}
+function setLvl(id, l){
+  const el = $(id); l = Math.min(3, Math.max(0, Number(l)||0));
+  el.className = 'lvl ' + LV_CLASS[l]; el.textContent = LV_SYM[l];
+}
+// 等级色带：给 KPI 卡加 lv0..lv3（左侧色条）
+function setKpiLv(id, l){
+  const el = $(id); if(!el) return;
+  el.classList.remove('lv0','lv1','lv2','lv3');
+  el.classList.add('lv' + Math.min(3, Math.max(0, Number(l)||0)));
+}
+
+// —— 最新建议 ——
+// ───────────────────────── 四象（风雨雷电）通俗视图
+// 依据原文 3.1「微气候四象」：风=风速、雨=湿度(含氨气湿热)、雷=冷热/热分层、电=辐射
+// 判据对象 → 象；一个对象只归一个象（原文 3.1 定义）
+const XIANG = [
+  { key:'风', icon:'风', cls:['l0','l1','l2','l3'], phy:'风速 · 空气流动', objs:['wind'] },
+  { key:'雨', icon:'雨', cls:['l0','l1','l2','l3'], phy:'潮湿 · 氨气', objs:['RH','NH3','NH3N','dust'] },
+  { key:'雷', icon:'雷', cls:['l0','l1','l2','l3'], phy:'冷热 · 热分层', objs:['M_HSI','cold','grad','DO','pH','Tw','flow'] },
+  { key:'电', icon:'电', cls:['l0','l1','l2','l3'], phy:'日照 · 遮阴', objs:['RL'] },
+];
+// 判据对象 → 象 key
+function xiangOf(code){
+  for(const x of XIANG){ if(x.objs.indexOf(code) >= 0) return x.key; }
+  return null;
+}
+// 措施人话（依据 qy_actuators.json 的 note）
+const MEASURE_PLAIN = {
+  QM01:'开喷淋/湿帘降温', QM02:'加大通风', QM03:'蒸发冷却', QM04:'气流混合消分层', QM05:'强排风降氨',
+  QM06:'排风降尘降氨', QM07:'挡风', QM08:'加温保暖', QM09:'基础通风', QM10:'短时通风',
+  QM11:'内循环', QM12:'通风+降氨', QM13:'遮阳', QM14:'增氧', QM15:'降温+增氧',
+  HANDOVER_VET:'转交兽医复核', HANDOVER_PHI3:'转交协作线处理',
+};
+// 措施执行细节（来自 contract/qy_actuators.json：设备/动作/时长）
+const MEASURE_EXEC = {
+  QM01:'开湿帘/喷淋', QM02:'加大通风', QM03:'蒸发冷却', QM04:'气流混合', QM05:'强排风降氨',
+  QM06:'排风降尘降氨', QM07:'挡风', QM08:'加温', QM09:'基础通风', QM10:'短时通风',
+  QM11:'内循环', QM12:'通风+降氨', QM13:'遮阳', QM14:'增氧', QM15:'降温+增氧'
+};
+const MEASURE_MIN = { QM01:10, QM02:10, QM03:10, QM04:5, QM05:15, QM06:15, QM07:10, QM08:15, QM09:10, QM10:5, QM11:5, QM12:10, QM13:30, QM14:15, QM15:15 };
+
+// 人话短句：把 trig 的 r 值翻成“该怎么做”的一句话
+function plainOf(code, r){
+  const high = r >= 0.6, mid = r >= 0.4;
+  switch(code){
+    case 'M_HSI': return high ? '太热了，牛会热应激中暑' : (mid ? '偏热，开始不舒服了' : '热应激风险在升');
+    case 'cold': return high ? '太冷了，要保暖' : (mid ? '有点冷，注意保温' : '偏凉');
+    case 'RH': return high ? '太潮了，散热受阻、易生病' : (mid ? '潮湿，注意通风降湿' : '湿度偏高');
+    case 'wind': return high ? '风太大，牛会受寒' : (mid ? '风有点吹，注意挡风' : '风偏大');
+    case 'RL': return high ? '太阳晒得厉害，要遮阳' : (mid ? '有点晒，该遮阴了' : '日照偏强');
+    case 'NH3': return high ? '氨味重，刺激呼吸道' : (mid ? '氨气偏高，要通风' : '氨气在累积');
+    case 'grad': return high ? '上下层温差大，冷热分层' : (mid ? '有点闷，气流不畅' : '温度分层');
+    case 'dust': return high ? '粉尘多' : '粉尘偏多';
+    case 'DO': return high ? '水中缺氧' : '溶氧偏低';
+    case 'pH': return high ? '水质酸碱异常' : 'pH 偏离';
+    case 'Tw': return high ? '水温过高' : '水温偏高';
+    case 'flow': return high ? '水流不足' : '流速偏低';
+    default: return '';
+  }
+}
+// 象的总体状态：该象下所有触发对象的最大级
+function xiangState(objs, xiangKey){
+  let maxLv = 0; const hits = [];
+  objs.forEach(o=>{ if(xiangOf(o.code) === xiangKey){ maxLv = Math.max(maxLv, o.lv); hits.push(o); } });
+  return { lv: maxLv, hits };
+}
+
+// 四象矢量图标（SVG）
+function xiangIcon(key){
+  const c = { '风':'#2c4a6b', '雨':'#2f7a66', '雷':'#a9792c', '电':'#b23a2b' }[key] || '#2c4a6b';
+  const inner = {
+    '风':'<path d="M7 14h20a4 4 0 1 0-4-4M5 20h26a4 4 0 1 1-4 4M9 26h10a3 3 0 1 1-3 3"/>',
+    '雨':'<path d="M10 26l3.5-7M17 29l3.5-7M24 26l3.5-7M17 16l3.5-7"/>',
+    '雷':'<path d="M18 4l-8 14h7l-3 10 9-14h-7z"/>',
+    '电':'<path d="M5 18h9M5 12h14M5 24h9" opacity=".55"/><circle cx="24" cy="18" r="4"/>'
+  }[key] || '';
+  return '<svg viewBox="0 0 36 36" fill="none" stroke="'+c+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+inner+'</svg>';
+}
+// 环形表盘：r 值 → 0..1 刻度（r>=1 满格）
+function xiangGauge(r, lv){
+  const pct = Math.max(0, Math.min(1, Number(r) || 0));
+  const R = 30, C = 2*Math.PI*R;
+  const dash = C * 0.75;                    // 270° 弧
+  const on = dash * pct;
+  const col = ['var(--l0)','var(--l1)','var(--l2)','var(--l3)'][Math.min(3,Math.max(0,lv))];
+  return '<div class="gauge">'+
+    '<svg viewBox="0 0 78 78">'+
+      '<circle cx="39" cy="39" r="'+R+'" stroke="rgba(120,130,140,.22)" stroke-width="7" fill="none" stroke-dasharray="'+dash.toFixed(1)+' '+C.toFixed(1)+'" stroke-linecap="round"/>'+
+      '<circle cx="39" cy="39" r="'+R+'" stroke="'+col+'" stroke-width="7" fill="none" stroke-dasharray="'+on.toFixed(1)+' '+C.toFixed(1)+'" stroke-linecap="round" style="transition:stroke-dasharray .5s"/>'+
+    '</svg>'+
+    '<div class="val"><b>'+Math.round(pct*100)+'</b><i>程度</i></div>'+
+  '</div>';
+}
+
+function renderXiang(objs){
+  const box = $('sg-xiang'); box.innerHTML = '';
+  const calm = { '雷':'冷热平衡', '风':'风速舒适', '雨':'干湿适中', '电':'光照适中' };
+  XIANG.forEach(x=>{
+    const st = xiangState(objs, x.key);
+    const el = document.createElement('div');
+    el.className = 'xiang s' + st.lv + (st.lv === 0 ? ' dim' : '');
+    let line = '', num = '', topR = 0;
+    if(st.hits.length){
+      const top = st.hits[0];
+      topR = top.r;
+      line = plainOf(top.code, top.r) || (top.code + ' 偏高');
+      num = st.hits.map(o => (plainName(o.code) || o.code) + ' ' + (o.r>=0?'+':'') + o.r.toFixed(2)).join(' · ');
+    } else {
+      line = calm[x.key] || '正常';
+      num = '无超阈值项';
+    }
+    const full = x.key + '象';
+    el.innerHTML =
+      '<div class="xiang-top">'+
+        '<div class="xiang-ic" title="'+full+'">'+xiangIcon(x.key)+'</div>'+
+        '<div class="xiang-mid">'+
+          '<div class="nm">'+full+' <span class="phy">'+esc(x.phy)+'</span></div>'+
+          '<div class="st">'+LV_SYM[st.lv]+' '+LV_NAME[st.lv].split(' ')[1]+'</div>'+
+        '</div>'+
+        (st.hits.length ? xiangGauge(topR, st.lv) : '<div class="gauge"><div class="val none"><b>✓</b><i>正常</i></div></div>')+
+      '</div>'+
+      '<div class="xline">'+esc(line)+'</div>'+
+      '<div class="xnum mono">'+esc(num)+'</div>';
+    box.appendChild(el);
+  });
+  // 态势条：四象严重程度一目了然（高按 1.2 封顶）
+  const strip = document.getElementById('sg-xiang-strip');
+  if(strip){
+    strip.innerHTML = XIANG.map(x=>{
+      const st = xiangState(objs, x.key);
+      const r = st.hits.length ? Math.max(0, Math.min(1.2, st.hits[0].r)) : 0;
+      const w = r > 0 ? Math.max(8, Math.round(r/1.2*100)) : 0;
+      return '<div class="seg s'+st.lv+'" title="'+x.key+'象 程度 '+Math.round(r*100)+'%"><i style="width:'+w+'%"></i></div>';
+    }).join('');
+  }
+}
+function plainName(code){
+  const m = { M_HSI:'热应激', cold:'寒冷', RH:'湿度', wind:'风速', RL:'辐射', NH3:'氨气', grad:'温差分层', dust:'粉尘', DO:'溶氧', pH:'pH', Tw:'水温', flow:'水流' };
+  return m[code] || code;
+}
+// 一句话总评 + 措施人话
+function renderPlain(st){
+  const meas = Array.isArray(st.measures) ? st.measures : [];
+  const lv = Math.min(3, Math.max(0, Number(st.level_group_issued !== undefined ? st.level_group_issued : 0)));
+  const advice = [ '一切正常，保持监测即可', '留意关注项，先别动大设备', '需要处理：按下面建议做', '立即处置：环境已到危险等级' ][lv];
+  const fr = st.data_freshness || '';
+  const note = fr === 'fresh' ? '' : (fr === 'missing' ? '（注意：现场数据有缺测，结论偏保守）' : '（数据偏旧）');
+  $('sg-plain').innerHTML = '<b style="color:var(--'+LV_CLASS[lv]+');font-size:14px">' + LV_SYM[lv] + ' ' + LV_NAME[lv].split(' ')[1] + '</b> — ' + esc(advice) + (note ? ' <span class="small">'+esc(note)+'</span>' : '');
+  // 措施 → 动作卡片（普通人能照着做）
+  const items = meas.map(m => ({
+    m: m,
+    hand: m.indexOf('HANDOVER') === 0,
+    label: (m.indexOf('HANDOVER') === 0 ? '转交' : '执行') + '：' + (MEASURE_PLAIN[m] || MEASURE_NAME[m] || m),
+  }));
+  const box = $('sg-actions');
+  if(!items.length){ box.innerHTML = '<span class="small">暂时不需要做什么。</span>'; return; }
+  box.innerHTML = items.map((it,i) => {
+    const mins = MEASURE_MIN[it.m];
+    const hand = it.hand;
+    const badge = hand ? 'hand' : (i === 0 ? 'first' : '');
+    const sub = hand
+      ? '交给兽医/协作线复核，不自行处理'
+      : ('现场操作 · 建议持续 ' + (mins ? mins + ' 分钟' : '按设备设定') + '，之后观察效果');
+    return '<div class="act '+badge+'">'+
+      '<span class="act-num">'+(i+1)+'</span>'+
+      '<div class="act-body">'+
+        '<div class="act-title">'+esc(it.label)+'</div>'+
+        '<div class="act-sub">'+esc(sub)+'</div>'+
+      '</div>'+
+      '<span class="act-code mono" title="措施代码">'+esc(it.m)+'</span>'+
+    '</div>';
+  }).join('');
+  // 预期效果：一句话（哪一项风险会降下来）
+  const exp = Array.isArray(st.expected) ? st.expected : [];
+  if(exp.length){
+    const trigArr = Array.isArray(st.triggers) ? st.triggers : [];
+    const beforeObjs = trigArr.map(t=>{ const m=/^([A-Za-z0-9_]+)\s+r=([+-]?[0-9.]+)/.exec(t); return m?{code:m[1], r:Number(m[2])}:null; }).filter(Boolean);
+    const txt = exp.map(e => {
+      const name = plainName(e.code) || e.code;
+      const ra = Number(e.r_after);
+      const before = beforeObjs.find(o=>o.code===e.code);
+      if(before && isFinite(ra)) return name + ' 从 ' + (before.r>=0?'+':'') + before.r.toFixed(2) + ' 降到 ' + (ra>=0?'+':'') + ra.toFixed(2) + (ra <= 0.4 ? '（回到正常）' : (ra < before.r ? '（缓解）' : ''));
+      return name + ' → ' + fmtNum(ra,2);
+    }).join('；');
+    $('sg-plain').innerHTML += '<div class="small" style="margin-top:6px;color:var(--ink2)"><b>做完预计：</b>' + esc(txt) + '</div>';
+  }
+}
+
+function renderSuggest(st){
+  if(!st || st.status === 'no_decisions_yet'){
+    $('sg-qyd').textContent='—';
+    $('sg-plain').textContent='尚无决策。';
+    $('sg-xiang').innerHTML='';
+    $('sg-actions').innerHTML='<span class="small">—</span>';
+    $('sg-head').textContent='POST /events 送入读数（带 --profile 时自动判级）。';
+    $('sg-triggers').innerHTML='<span class="small">—</span>';
+    $('sg-measures').innerHTML='<span class="small">—</span>';
+    $('sg-points').innerHTML='<span class="small">—</span>';
+    $('sg-rules').innerHTML=''; $('sg-side').innerHTML='';
+    return;
+  }
+  $('sg-qyd').textContent = st.qyd_id || '';
+  // 触发判据 → 结构化对象列表
+  const trig = Array.isArray(st.triggers) ? st.triggers : [];
+  const objs = trig.map(t=>{
+    const m = /^([A-Za-z0-9_]+)\s+r=([+-]?[0-9.]+)/.exec(t);
+    if(!m) return null;
+    const r = Number(m[2]);
+    return { code:m[1], r:r, lv: r>=1?3 : r>=0.6?2 : r>=0.4?1 : 0 };
+  }).filter(Boolean);
+
+  // 四象通俗视图
+  renderXiang(objs);
+  renderPlain(st);
+
+  // —— 以下为专业视图（折叠）——
+  $('sg-head').innerHTML =
+    '<span class="tag">' + esc(st.site_id||'—') + '</span>' +
+    '<span class="tag">' + esc(st.algorithm_id||'—') + ' ' + esc(st.algorithm_version||'') + '</span>' +
+    '<span class="tag">' + esc(st.config_version||'—') + '</span>' +
+    '<span class="tag ' + (st.manual_review_required ? 'bad' : 'ok') + '">' + (st.manual_review_required ? 'manual_review_required' : 'auto') + '</span>' +
+    '<span class="small" style="display:block;margin-top:4px">' + esc(st.boundary||'') + '</span>';
+  $('sg-triggers').innerHTML = trig.length
+    ? trig.map(t=>{
+        const m = /^([A-Za-z0-9_]+)\s+r=([+-]?[0-9.]+)/.exec(t);
+        const r = m ? Number(m[2]) : NaN;
+        const lvl = isNaN(r) ? 0 : (r >= 1 ? 3 : r >= 0.6 ? 2 : r >= 0.4 ? 1 : 0);
+        return '<span class="tag ' + LV_CLASS[lvl] + ' mono">' + esc(t) + '</span>';
+      }).join(' ')
+    : '<span class="small">无触发判据（正常）</span>';
+  const meas = Array.isArray(st.measures) ? st.measures : [];
+  $('sg-measures').innerHTML = meas.length
+    ? meas.map(m=>'<span class="tag" title="' + esc(MEASURE_NAME[m]||'') + '">' + esc(m) + (MEASURE_NAME[m] ? ' · ' + esc(MEASURE_NAME[m]) : '') + '</span>').join(' ')
+    : '<span class="small">无（等级 0，不给措施）</span>';
+  const G = st.G || {};
+  const gl = Object.keys(G);
+  let gp = '';
+  if(gl.length){
+    gp += '<div class="small" style="margin-bottom:4px">G（暴露比例）：' + gl.map(k=>esc(k)+'='+fmtNum(G[k],2)).join(' · ') + '</div>';
+  }
+  const objKeys = objs.map(o=>o.code);
+  function objRow(name, r, lvl){
+    const rr = Number(r); const w = Math.max(0, Math.min(100, isFinite(rr) ? rr/1.2*100 : 0));
+    return '<div class="objrow"><span class="nm" title="'+esc(name)+'">'+esc(name)+'</span>'+
+      '<span class="bar"><i class="'+lvlClass(lvl)+'" style="width:'+w.toFixed(1)+'%"></i></span>'+
+      '<span class="rv">'+(isFinite(rr)?(rr>=0?'+':'')+rr.toFixed(2):'—')+'</span>'+
+      '<span class="lv" style="color:var(--'+lvlClass(lvl)+')">'+lvlSym(lvl)+'</span></div>';
+  }
+  $('sg-points').innerHTML = gp + (objs.length
+    ? '<div class="objbar">' + objs.map(o=>objRow(o.code, o.r, o.lv)).join('') + '</div><div class="small" style="margin-top:4px">条目来自 payload.triggers（对象 → r）；完整分级见「决策 payload」。</div>'
+    : '<div class="small">无对象级明细（triggers 为空）</div>');
+
+  // issue_rules（有据调整）
+  const rules = Array.isArray(st.issue_rules) ? st.issue_rules : [];
+  $('sg-rules').innerHTML = rules.length
+    ? '<div class="small" style="margin-top:10px">发布级调整依据</div>' + rules.map(r=>
+        '<div class="small" style="margin:3px 0"><span class="tag">'+esc(r.rule_id||'rule')+'</span> '+esc(r.reason||'')+
+        (r.delta ? ' <span class="tag l1">Δ'+(r.delta>0?'+':'')+esc(r.delta)+'</span>' : '')+
+        '</div>' + (r.evidence ? '<div class="small" style="color:var(--dim);margin-left:4px">'+esc(r.evidence)+'</div>' : '')
+      ).join('')
+    : '';
+
+  // expected / side_check
+  const exp = Array.isArray(st.expected) ? st.expected : [];
+  const side = Array.isArray(st.side_check) ? st.side_check : [];
+  let html = '';
+  if(exp.length){
+    html += '<div class="small" style="margin-top:8px">预期效果（◇ 演示先验）</div>' + exp.map(e=>
+      '<span class="tag">'+esc(e.code||'')+' → r '+fmtNum(e.r_after,3)+' <span class="small">'+esc(e.basis||'')+'</span></span>').join(' ');
+  }
+  if(side.length){
+    html += '<div class="small" style="margin-top:6px">'+side.map(s=>'<div>⚠ '+esc(s)+'</div>').join('')+'</div>';
+  }
+  $('sg-side').innerHTML = html;
+}
+
+// —— 实时读数 ——
+let liveCache = [];
+let livePoint = 'all';
+let liveQuery = '';
+function applyLiveFilter(){
+  const q = liveQuery.trim().toLowerCase();
+  return liveCache.filter(x=>{
+    if(livePoint !== 'all' && (x.point_id||'') !== livePoint) return false;
+    if(q){ const hay = ((x.name||'') + ' ' + (x.code||'') + ' ' + (x.point_id||'')).toLowerCase(); if(hay.indexOf(q) < 0) return false; }
+    return true;
+  });
+}
+// 读数 → 人话（按指标给一句通俗解释）
+function liveMeaning(code, v){
+  if(v === null || v === undefined || isNaN(Number(v))) return '';
+  const n = Number(v);
+  switch(code){
+    case 'QR.RA.01': return n <= 0 ? '偏冷，牛可能受寒' : (n >= 25 ? '太热，牛易中暑' : (n >= 20 ? '偏热，需留意' : '温度适宜'));
+    case 'QR.RA.02': return n >= 85 ? '很潮，散热受阻' : (n >= 75 ? '偏潮，注意通风' : (n < 40 ? '偏干' : '湿度适中'));
+    case 'QW.WC.01': return n >= 4 ? '风大，牛会冷' : (n >= 1 ? '风速正常' : '风太小，闷');
+    case 'QE.EC.01': return n >= 500 ? '太阳很晒，要遮阳' : (n >= 200 ? '有点晒' : '光照温和');
+    case 'WX.T2M': return '室外气温' + (n <= 0 ? '（冷）' : (n >= 30 ? '（热）' : ''));
+    case 'WX.RH': return '室外湿度' + (n >= 85 ? '（很潮）' : '');
+    case 'WX.WSPD': return '室外风' + (n >= 20 ? '（风大）' : '');
+    case 'WX.RAD': return '室外日照' + (n >= 500 ? '（很晒）' : '');
+    default: return '';
+  }
+}
+// 来源 → 人话
+const SRC_CN = { sensor:'现场设备', model:'天气预报', hybrid:'混合估算', manual:'人工录入' };
+// 点位 → 人话
+function pointCn(id){ return id === 'P1' ? '牛舍内' : (id === 'WX' ? '室外气象' : (id || '—')); }
+
+
+// 读数行色点：按是否超出常见安全范围给颜色（参考 liveMeaning 判断）
+function dotHtml(x){
+  const code = x.code, n = Number(x.value);
+  if(!isFinite(n)) return '<span class="dot3" style="background:var(--ink4)"></span>';
+  let st = 0; // 0 正常 1 注意 2 偏高
+  if(code === 'QR.RA.01'){ st = (n <= 0 || n >= 25) ? 2 : (n >= 20 ? 1 : 0); }
+  else if(code === 'QR.RA.02'){ st = (n >= 85 ? 2 : (n >= 75 || n < 40 ? 1 : 0)); }
+  else if(code === 'QW.WC.01'){ st = (n >= 4 ? 2 : (n >= 1 ? 0 : 1)); }
+  else if(code === 'QE.EC.01'){ st = (n >= 500 ? 2 : (n >= 200 ? 1 : 0)); }
+  else if(code === 'WX.T2M'){ st = (n >= 30 ? 1 : (n <= 0 ? 1 : 0)); }
+  else if(code === 'WX.RH'){ st = (n >= 85 ? 1 : 0); }
+  else if(code === 'WX.WSPD'){ st = (n >= 20 ? 1 : 0); }
+  else if(code === 'WX.RAD'){ st = (n >= 500 ? 1 : 0); }
+  const c = ['#2f8a54','#c58a10','#b23a2b'][st];
+  const t = ['正常','注意','偏高'][st];
+  return '<span class="dot3" style="background:'+c+'" title="'+t+'"></span>';
+}
+
+function renderLive(){
+  const items = applyLiveFilter();
+  const tb = document.querySelector('#live tbody'); tb.innerHTML = '';
+  if(!items.length){ tb.innerHTML = '<tr><td colspan="7" class="small">无匹配读数（' + liveCache.length + ' 条，已过滤）</td></tr>'; }
+  items.forEach(x=>{
+    const tr = document.createElement('tr');
+    const src = x.source || 'sensor';
+    const isRef = x.point_id === 'WX' || src === 'model';
+    const meaning = liveMeaning(x.code, x.value);
+    tr.innerHTML = '<td class="mono" title="'+esc(fmtAgo(x.ts))+'">'+esc(fmtTs(x.ts))+'</td>'+
+      '<td>'+esc(pointCn(x.point_id))+'</td>'+
+      '<td>'+dotHtml(x)+' '+esc((x.name ? x.name : x.code))+' <span class="small mono">'+esc(x.code||'')+'</span></td>'+
+      '<td class="num">'+esc(typeof x.value==='number'?x.value.toFixed(3):x.value)+'</td>'+
+      '<td>'+esc(x.unit||'')+'</td>'+
+      '<td><span class="tag '+(isRef?'mut':'')+'">'+esc(SRC_CN[src]||src)+'</span></td>'+
+      '<td class="small">'+esc(meaning||'—')+'</td>';
+    tb.appendChild(tr);
+  });
+  renderLiveChart(items);
+  if(liveCache.length){
+    const last = liveCache[0];
+    const suffix = (livePoint!=='all' || liveQuery) ? (' · 过滤后 ' + items.length + ' 条') : '';
+    let note = document.getElementById('live-note');
+    if(!note){
+      note = document.createElement('div'); note.id = 'live-note'; note.className = 'small';
+      note.style.marginBottom = '4px';
+      const box = document.getElementById('live-box') || $('live-chart');
+      box.parentNode.insertBefore(note, box);
+    }
+    note.textContent = '最新 ' + fmtTs(last.ts) + '（' + fmtAgo(last.ts) + '） · 共 ' + liveCache.length + ' 条' + suffix;
+  }
+}
+async function pullReadings(){
+  try{
+    const site = lastSettings.site ? ('&site=' + encodeURIComponent(lastSettings.site)) : '';
+    const r = await fetch('/api/readings?limit=120' + site);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const d = await r.json();
+    liveCache = d.items || [];
+    renderLive();
+    showErr('');
+  }catch(e){ console.log('pullReadings err:', e && (e.stack || e)); showErr('读数拉取失败：' + e); }
+}
+
+// 24 小时趋势小图：等级（0-3 阶梯线，左轴）+ 风险指数（0-1 曲线，右轴）
+// 12-21 重写：① 画布按 devicePixelRatio 缩放到容器宽度（原来 1200×150 被 CSS 压扁、字模糊）；
+// ② 横轴 24h + 每 3h 网格与时间刻度（原来只有两端）；③ 等级线按当前等级着色 + 阶梯填充；
+// ④ 点少（如刚开机 5 点）时不挤在右端一条线上：加宽点、显示数值标签；
+// ⑤ 数据间隔 > 45min 断线（不把断档连成假趋势）；⑥ 鼠标悬停显示最近点（时间/等级/S_QY）。
+let trendHover = null;
+function renderTrend24h(){
+  const c = $('trend-chart'); if(!c) return;
+  const now = Date.now();
+  const HOUR = 3600*1000;
+  const pts = decCache
+    .map(d=>({ t: Number(d.eval_ts || d.ts), lv: Number(d.level_group_issued || 0), s: Number(d.s_qy), q: d.qyd_id || '' }))
+    .filter(p=>isFinite(p.t) && isFinite(p.s) && p.t >= now - 24*HOUR && p.t <= now + 5*60*1000)
+    .sort((a,b)=>a.t-b.t);
+  const hint = $('trend-hint');
+  if(!pts.length){ if(hint) hint.textContent = '过去 24 小时暂无决策记录'; c.style.display='none'; return; }
+  c.style.display='block';
+  const n = pts.length;
+  const durMs = Math.max(0, pts[n-1].t - pts[0].t);
+  const dur = Math.max(1, Math.round(durMs / 60000));
+  const durTxt = dur >= 60 ? ((Math.round(dur/6)/10) + ' 小时') : (dur + ' 分钟');
+  // —— 自适应时间窗（12-21）：数据跨度不足 24h 时放大到数据范围，避免点挤在右端一条线 ——
+  //   span >= 18h → 固定 [now-24h, now]；否则 [最早点 - 0.5h, max(now, 最晚点 + 0.25h)]，保持「右端=现在」语义的最小留白
+  const useFull = durMs >= 18*HOUR;
+  let x0, x1, winTxt;
+  if(useFull){ x0 = now - 24*HOUR; x1 = now; winTxt = '过去 24 小时'; }
+  else {
+    const padv = Math.max(20*60*1000, Math.min(60*60*1000, durMs * 0.12));
+    x0 = pts[0].t - padv;
+    x1 = Math.max(now, pts[n-1].t + padv * 0.4);
+    winTxt = '自适应窗口 ' + durTxt + '（数据不足 24h，横轴放大）';
+  }
+  if(hint) hint.textContent = winTxt + ' · ' + n + ' 条决策' + (n > 1 ? (' · 跨度 ' + durTxt) : '');
+
+  // —— 画布尺寸：逻辑宽 = 容器宽，物理像素 × dpr ——
+  const cssW = Math.max(320, Math.floor(c.width ? c.getBoundingClientRect().width : 0) || c.parentNode.clientWidth || 900);
+  const cssH = 172;
+  const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+  if(c.width !== Math.round(cssW*dpr) || c.height !== Math.round(cssH*dpr)){
+    c.width = Math.round(cssW*dpr); c.height = Math.round(cssH*dpr);
+    c.style.height = cssH + 'px';
+  }
+  const ctx = c.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,cssW,cssH);
+
+  const padL = 46, padR = 50, padT = 18, padB = 30;
+  const plotW = cssW - padL - padR, plotH = cssH - padT - padB;
+  const xOf = t => padL + (t - x0)/(x1 - x0) * plotW;
+  const yLv = lv => padT + (3 - Math.max(0, Math.min(3, lv)))/3 * plotH;
+  const ySq = s => padT + (1 - Math.max(0, Math.min(1, s))) * plotH;
+  const font = 'bold 11px system-ui,-apple-system,"Segoe UI",sans-serif';
+  ctx.font = font; ctx.textBaseline = 'middle';
+
+  // 背景：分区底色 + 网格
+  ctx.fillStyle = 'rgba(44,74,107,.025)'; ctx.fillRect(padL, padT, plotW, plotH);
+  ctx.strokeStyle = 'rgba(120,130,140,.20)'; ctx.lineWidth = 1;
+  for(let lv=0; lv<=3; lv++){
+    const y = Math.round(yLv(lv)) + 0.5;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL+plotW, y); ctx.stroke();
+  }
+  // 时间网格：每 3 小时一条竖线 + 标签（本地时间 HH:MM）
+  const fmtHM = t => { const d = new Date(t); const p=x=>String(x).padStart(2,'0'); return p(d.getHours())+':'+p(d.getMinutes()); };
+  ctx.textAlign = 'center'; ctx.fillStyle = '#3f505c';
+  const winMs = x1 - x0;
+  const step = winMs <= 2*HOUR ? 15*60*1000 : (winMs <= 5*HOUR ? 30*60*1000 : (winMs <= 12*HOUR ? HOUR : 3*HOUR));
+  const firstTick = Math.ceil(x0 / step) * step;
+  for(let t = firstTick; t <= x1; t += step){
+    const x = Math.round(xOf(t)) + 0.5;
+    ctx.strokeStyle = 'rgba(120,130,140,.14)';
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT+plotH); ctx.stroke();
+    // 标签：间隔太密时隔一个画（winMs/step > 9 时）
+    const idx = Math.round((t - firstTick) / step);
+    if(winMs / step <= 9 || idx % 2 === 0) ctx.fillText(fmtHM(t), x, padT+plotH+14);
+  }
+  // 纵轴标签：左 等级 L0–L3；右 S_QY 0 / 0.5 / 1
+  ctx.textAlign = 'right'; ctx.fillStyle = '#3f505c';
+  for(let lv=0; lv<=3; lv++) ctx.fillText('L'+lv, padL-8, yLv(lv));
+  ctx.textAlign = 'left';
+  [[1,'1.00'],[0.5,'0.50'],[0,'0.00']].forEach(([v,lab])=>{ ctx.fillText(lab, padL+plotW+8, ySq(v)); });
+  // 轴标题
+  ctx.fillStyle = '#9a4214'; ctx.textAlign = 'left'; ctx.fillText('等级', padL-40, padT-10);
+  ctx.fillStyle = '#1f7fc8'; ctx.textAlign = 'right'; ctx.fillText('S_QY', padL+plotW+46, padT-10);
+
+  if(n === 1){
+    // 单点：画一个大点 + 文字，不画线
+    const p = pts[0];
+    ctx.fillStyle = '#c0561f'; ctx.beginPath(); ctx.arc(xOf(p.t), yLv(p.lv), 6, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#1f7fc8'; ctx.beginPath(); ctx.arc(xOf(p.t), ySq(p.s), 5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#101a22'; ctx.textAlign = 'center';
+    ctx.fillText('L'+p.lv+' · '+fmtHM(p.t)+' · S_QY '+p.s.toFixed(2), xOf(p.t), Math.max(padT+8, Math.min(yLv(p.lv), ySq(p.s))-16));
+  } else {
+    const gapMs = 45*60*1000;
+    // ① 等级阶梯：分段画（遇到 >45min 断档抬起笔），颜色随（该段起点）等级
+    const lvCols = ['#7d8a93','#b98a1e','#c0561f','#b23a2b'];
+    const lvFills = ['rgba(125,138,147,.10)','rgba(185,138,30,.12)','rgba(192,86,31,.12)','rgba(178,58,43,.12)'];
+    // 等级线下方的淡填充（按点分段落，不跨断档）
+    let segStart = 0;
+    for(let i=1; i<=n; i++){
+      const brk = (i === n) || (pts[i].t - pts[i-1].t > gapMs);
+      if(brk){
+        // 段 [segStart, i-1]：面积填充到 L0 基线
+        for(let k=segStart; k<i-1; k++){
+          const a=pts[k], b=pts[k+1];
+          const xa=xOf(a.t), xb=xOf(b.t), ya=yLv(a.lv);
+          ctx.fillStyle = lvFills[a.lv] || lvFills[0];
+          ctx.beginPath(); ctx.moveTo(xa, ya); ctx.lineTo(xb, ya); ctx.lineTo(xb, yLv(0)); ctx.lineTo(xa, yLv(0)); ctx.closePath(); ctx.fill();
+        }
+        segStart = i;
+      }
+    }
+    // 阶梯细线（每段单独描，颜色 = 起点等级色）
+    segStart = 0;
+    for(let i=1; i<=n; i++){
+      const brk = (i === n) || (pts[i].t - pts[i-1].t > gapMs);
+      if(brk){
+        if(i-1 > segStart){
+          ctx.lineWidth = 2.2; ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(xOf(pts[segStart].t), yLv(pts[segStart].lv));
+          for(let k=segStart+1; k<i; k++){
+            ctx.lineTo(xOf(pts[k].t), yLv(pts[k-1].lv));
+            ctx.lineTo(xOf(pts[k].t), yLv(pts[k].lv));
+          }
+          ctx.strokeStyle = lvCols[pts[segStart].lv] || lvCols[0];
+          ctx.stroke();
+        }
+        segStart = i;
+      }
+    }
+    // ② 风险指数曲线：断档抬起
+    ctx.strokeStyle = '#1f7fc8'; ctx.lineWidth = 1.9; ctx.lineJoin = 'round';
+    let pen = false;
+    pts.forEach((p,i)=>{
+      const x = xOf(p.t), y = ySq(p.s);
+      if(i>0 && (p.t - pts[i-1].t > gapMs)) pen = false;
+      if(!pen){ ctx.beginPath(); ctx.moveTo(x,y); pen = true; } else ctx.lineTo(x,y);
+      if(i === n-1 || (i+1 < n && pts[i+1].t - p.t > gapMs)){ ctx.stroke(); }
+    });
+    if(n >= 2) ctx.stroke();
+
+    // ③ 点：等级点按等级色、S_QY 点蓝；点少时加白色描边更清楚
+    const rLv = n <= 12 ? 3.6 : 2.6, rSq = n <= 12 ? 3.0 : 2.2;
+    pts.forEach(p=>{
+      ctx.beginPath(); ctx.arc(xOf(p.t), ySq(p.s), rSq, 0, Math.PI*2);
+      ctx.fillStyle = '#1f7fc8'; ctx.fill();
+    });
+    pts.forEach(p=>{
+      ctx.beginPath(); ctx.arc(xOf(p.t), yLv(p.lv), rLv, 0, Math.PI*2);
+      ctx.fillStyle = lvCols[p.lv] || lvCols[0]; ctx.fill();
+      if(n <= 12){ ctx.lineWidth = 1.2; ctx.strokeStyle = '#fffdf8'; ctx.stroke(); }
+    });
+    // 点少（≤8）时给最后一点标数值（L / S_QY），避免只看图不知数
+    if(n <= 8){
+      const last = pts[n-1];
+      ctx.font = font; ctx.textAlign = 'right';
+      ctx.fillStyle = lvCols[last.lv] || lvCols[0];
+      ctx.fillText('L'+last.lv, xOf(last.t)-6, Math.max(padT+8, yLv(last.lv) - 10));
+      ctx.fillStyle = '#1f7fc8';
+      ctx.fillText('S '+last.s.toFixed(2), xOf(last.t)-6, Math.min(padT+plotH-6, ySq(last.s) + 13));
+    }
+  }
+  // 游标（悬停）
+  if(trendHover){
+    let best = null, bd = Infinity;
+    pts.forEach(p=>{ const d = Math.abs(p.t - trendHover); if(d < bd){ bd = d; best = p; } });
+    if(best && bd < 45*60*1000){
+      const x = xOf(best.t);
+      ctx.strokeStyle = 'rgba(16,26,34,.35)'; ctx.lineWidth = 1; ctx.setLineDash([3,3]);
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT+plotH); ctx.stroke(); ctx.setLineDash([]);
+      const txt = fmtHM(best.t) + ' · L' + best.lv + ' · S_QY ' + best.s.toFixed(3);
+      ctx.font = font; const tw = ctx.measureText(txt).width + 12;
+      const bx = Math.min(Math.max(x - tw/2, padL), padL+plotW - tw), by = padT + 2;
+      ctx.fillStyle = 'rgba(16,26,34,.86)'; ctx.beginPath(); ctx.rect(bx, by, tw, 18); ctx.fill();
+      ctx.fillStyle = '#fffdf8'; ctx.textAlign = 'left'; ctx.fillText(txt, bx+6, by+9);
+    }
+  }
+  // 图例（HTML 版）
+  const lg = $('trend-legend');
+  if(lg) lg.innerHTML = '<span class="lg"><i style="background:#c0561f"></i>环境等级（左轴 L0-L3；L0 灰 L1 黄 L2 橙 L3 红）</span><span class="lg"><i style="background:#1f7fc8"></i>风险指数 S_QY（右轴 0-1）</span><span class="lg" style="font-weight:600;color:#3f505c">断档 &gt;45min 不连线 · 悬停看数值</span>';
+}
+// 趋势图：悬停游标 + 窗口尺寸变化重绘（不重写 canvas 尺寸，避免每帧重建）
+(function(){
+  const c = $('trend-chart');
+  if(c){
+    c.addEventListener('mousemove', (e)=>{
+      const r = c.getBoundingClientRect();
+      const cssW = r.width, padL = 46, padR = 50, plotW = cssW - padL - padR;
+      const x = e.clientX - r.left;
+      // 悬停 x → 时间：与 renderTrend24h 同口径（自适应窗口；从 decCache 重算）
+      const now = Date.now(), HOUR = 3600*1000;
+      const ps = decCache.map(d=>({t:Number(d.eval_ts||d.ts)})).filter(p=>isFinite(p.t) && p.t>=now-24*HOUR && p.t<=now+5*60*1000).sort((a,b)=>a.t-b.t);
+      if(!ps.length) return;
+      const durMs = ps[ps.length-1].t - ps[0].t, useFull = durMs >= 18*HOUR;
+      let x0 = now-24*HOUR, x1 = now;
+      if(!useFull){ const padv = Math.max(20*60*1000, Math.min(60*60*1000, durMs*0.12)); x0 = ps[0].t - padv; x1 = Math.max(now, ps[ps.length-1].t + padv*0.4); }
+      const xl = x - r.left;
+      trendHover = x0 + (xl - padL)/plotW * (x1 - x0);
+      renderTrend24h();
+    });
+    c.addEventListener('mouseleave', ()=>{ trendHover = null; renderTrend24h(); });
+  }
+  let rz = null;
+  window.addEventListener('resize', ()=>{ if(rz) clearTimeout(rz); rz = setTimeout(()=>renderTrend24h(), 120); });
+})();
+
+function renderLiveChart(items){
+  let wrap = $('live-chart');
+  let c = wrap.querySelector('canvas');
+  const codes = ['QR.RA.01','QR.RA.02','QW.WC.01','QE.EC.01'];
+  const has = items.some(x=>codes.indexOf(x.code)>=0);
+  if(!has){ if(c) c.style.display='none'; return; }
+  const legendBox = $('live-legend');
+  // 图例：深色加粗 + 色块（HTML 版，不用 canvas 画，避免被线压住、看不清）
+  if(legendBox){
+    legendBox.innerHTML = codes.map(code=>{
+      const meta = {
+        'QR.RA.01':{n:'温度℃', c:'#e0601f'},
+        'QR.RA.02':{n:'湿度%', c:'#1f7fc8'},
+        'QW.WC.01':{n:'风速m/s', c:'#1e8c5a'},
+        'QE.EC.01':{n:'日照W/m²', c:'#c58a10'}
+      }[code];
+      return '<span class="lg"><i style="background:'+meta.c+'"></i>'+meta.n+'</span>';
+    }).join('');
+  }
+  if(!c){
+    c = document.createElement('canvas'); c.className='chart'; c.width=640; c.height=118;
+    wrap.appendChild(c);
+  }
+  c.style.display='block';
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  const colors = {'QR.RA.01':'#e0601f','QR.RA.02':'#1f7fc8','QW.WC.01':'#1e8c5a','QE.EC.01':'#c58a10'};
+  const series = {};
+  codes.forEach(code=>{
+    const pts = items.filter(x=>x.code===code).map(x=>({ts:Number(x.ts), v:Number(x.value)})).reverse();
+    if(pts.length>=2) series[code]=pts;
+  });
+  const keys = Object.keys(series);
+  if(!keys.length) return;
+  const W=c.width, H=c.height, pad=10;
+  // 先画淡网格，便于读数
+  ctx.strokeStyle='rgba(120,130,140,.14)'; ctx.lineWidth=1;
+  for(let k=1;k<=3;k++){ const y=pad+(H-pad*2)*k/4; ctx.beginPath(); ctx.moveTo(pad,y); ctx.lineTo(W-pad,y); ctx.stroke(); }
+  keys.forEach((code)=>{
+    const pts=series[code]; const vs=pts.map(p=>p.v); const mn=Math.min(...vs), mx=Math.max(...vs); const span=(mx-mn)||1;
+    const t0=pts[0].ts, t1=pts[pts.length-1].ts; const tspan=(t1-t0)||1;
+    ctx.strokeStyle=colors[code]; ctx.lineWidth=2.2; ctx.beginPath();
+    pts.forEach((p,j)=>{
+      const x=pad+(p.ts-t0)/tspan*(W-pad*2); const y=H-pad-(p.v-mn)/span*(H-pad*2);
+      if(j===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+  });
+}
+// —— 决策表 ——
+let decCache = [];
+async function pullDecisions(){
+  try{
+    const r = await fetch('/api/decisions?limit=200');
+    const d = await r.json();
+    decCache = d.decisions || [];
+    const tb = document.querySelector('#dec tbody'); tb.innerHTML='';
+    decCache.forEach((x,i)=>{
+      const tr = document.createElement('tr'); tr.className='rowhover';
+      tr.innerHTML = '<td class="mono">'+esc(fmtTs(x.eval_ts))+'</td>'+
+        '<td class="mono" style="font-size:11px">'+esc(x.qyd_id)+'</td>'+
+        '<td><span class="tag '+(x.state==='APPROVED'?'ok':(x.state==='ESCALATED'?'bad':''))+'">'+esc(x.state)+'</span></td>'+
+        '<td>'+lvlSym(x.level_calc)+'</td>'+
+        '<td><span class="tag '+lvlClass(x.level_group_issued)+'">'+lvlSym(x.level_group_issued)+'</span></td>'+
+        '<td class="num">'+fmtNum(x.s_qy,3)+'</td>'+
+        '<td class="small">'+esc(x.rule_id||'—')+'</td>'+
+        '<td class="small">'+esc(x.track||'')+'</td>';
+      tr.onclick = ()=>{ showPayload(i); };
+      tb.appendChild(tr);
+    });
+    $('dec-count').textContent = decCache.length + ' 条';
+    if(decCache.length && $('dec-payload').style.display==='none'){ showPayload(0); }
+    renderTrend24h();
+  }catch(e){ showErr('决策列表拉取失败：' + e); }
+}
+let decSel = -1;
+function showPayload(i){
+  const x = decCache[i]; if(!x) return;
+  decSel = i;
+  document.querySelectorAll('#dec tbody tr').forEach((tr,j)=>{ tr.classList.toggle('sel', String(j)===String(i)); });
+  const p = $('dec-payload'); p.style.display='block';
+  p.textContent = JSON.stringify(x.payload, null, 2);
+}
+
+// —— 站点总览 ——
+async function pullSummary(){
+  try{
+    const r = await fetch('/api/summary');
+    const d = await r.json();
+    lastSummary = d;
+    if(d.site_id) { lastSettings.site = d.site_id; $('hdr-site').textContent = '站点 ' + d.site_id + (d.profile ? ' · ' + d.profile : ''); }
+    if(d.points && d.points.length) lastSettings.points = d.points;
+    renderBanner(d.latest || null, d);
+    const sites = d.sites || [];
+    if(sites.length > 1){
+      $('card-sites').style.display='block';
+      $('sites-hint').textContent = sites.length + ' 个站点（同库；点击站点过滤读数）';
+      const tb = document.querySelector('#sites-body');
+      tb.innerHTML = '<table><thead><tr><th>站点</th><th>读数</th><th>决策</th><th>最新发布级</th><th>最新决策</th><th class="num">S_QY</th></tr></thead><tbody>'+
+        sites.map(s=>'<tr class="rowhover" data-site="'+esc(s.site_id)+'"><td>'+esc(s.site_id)+'</td><td>'+esc(s.readings)+'</td><td>'+esc(s.decisions)+'</td>'+
+          '<td><span class="tag '+lvlClass(s.level_group_issued)+'">'+lvlSym(s.level_group_issued)+'</span></td>'+
+          '<td class="mono small">'+esc(s.qyd_id||'—')+'</td><td class="num">'+fmtNum(s.s_qy,3)+'</td></tr>').join('')+
+        '</tbody></table>';
+      tb.querySelectorAll('tr[data-site]').forEach(tr=>{ tr.onclick = ()=>{
+        const sid = tr.getAttribute('data-site');
+        if(lastSettings.site === sid) lastSettings.site = (d.site_id||''); else lastSettings.site = sid;
+        pullReadings();
+      };});
+    } else {
+      $('card-sites').style.display='none';
+    }
+  }catch(e){}
+}
+
+// —— 设备事件 ——
+async function pullDevices(){
+  try{
+    const rr = await fetch('/api/devices?limit=50');
+    if(!rr.ok) return;
+    const d = await rr.json();
+    const tb = document.querySelector('#dev tbody'); tb.innerHTML='';
+    (d.items||[]).forEach(x=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td class="mono">'+esc(fmtTs(x.ts))+'</td><td>'+esc(x.device_id||'')+'</td>'+
+        '<td><span class="tag '+(x.status==='fault'?'bad':(x.status==='shadow_cmd'?'mut':''))+'">'+esc(x.status||'')+'</span></td>'+
+        '<td class="small">'+esc(x.rule_id||'')+'</td><td class="small mono">'+esc((x.evidence||'').slice(0,80))+'</td>';
+      tb.appendChild(tr);
+    });
+    if(!(d.items||[]).length) tb.innerHTML = '<tr><td colspan="5" class="small">暂无设备事件</td></tr>';
+  }catch(e){}
+}
+
+async function pullBackup(){
+  try{
+    const r = await fetch('/api/backup');
+    if(!r.ok) return;
+    const d = await r.json();
+    const db = d.db || {};
+    $('bk-state').innerHTML = '当前库：<b>'+esc(db.path||'—')+'</b> · <b>'+fmtBytes(db.bytes)+'</b> · 读数 '+esc(db.readings)+' / 决策 '+esc(db.decisions)+' · 水位线 '+esc(fmtTs(db.watermark_ts))+'　备份目录：<span class="mono">'+esc(d.backup_dir||'—')+'</span>';
+    const tb = document.querySelector('#bk tbody'); tb.innerHTML='';
+    (d.backups||[]).forEach(x=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td class="mono small">'+esc(x.name||'')+'</td><td class="num">'+fmtBytes(x.bytes)+'</td><td class="small">'+esc(fmtTs(x.mtime_ms))+'（'+esc(fmtAgo(x.mtime_ms))+'）</td>';
+      tb.appendChild(tr);
+    });
+    if(!(d.backups||[]).length) tb.innerHTML = '<tr><td colspan="3" class="small">还没有备份文件（点「立即备份」或运行 backup_db.sh）</td></tr>';
+  }catch(e){}
+}
+function fmtBytes(n){
+  n = Number(n)||0;
+  if(n >= 1048576) return (n/1048576).toFixed(2)+' MiB';
+  if(n >= 1024) return (n/1024).toFixed(1)+' KiB';
+  return n+' B';
+}
+async function doBackup(){
+  const out = $('bk-out'); out.textContent = '备份中…（在线一致快照，不影响读写）';
+  try{
+    const r = await fetch('/api/backup',{method:'POST'});
+    const j = await r.json().catch(()=>({}));
+    if(j.ok){ const b=j.backup||{}; out.textContent = '已备份 → '+b.target+'（'+fmtBytes(b.bytes)+'，读数 '+b.counts.readings+' / 决策 '+b.counts.decisions+'，integrity '+(b.integrity_ok?'ok':'FAIL')+'）'; }
+    else { out.textContent = '备份失败：'+(j.error||('HTTP '+r.status)); }
+    pullBackup();
+  }catch(e){ out.textContent='请求失败: '+e; }
+}
+
+async function refreshAll(){
+  await Promise.all([pullSummary(), pullDecisions(), pullReadings(), pullDevices(), pullBackup()]);
+  const st = await fetch('/api/state').then(r=>r.json()).catch(()=>null);
+  if(st){ renderBanner(st, lastSummary); renderSuggest(st); }
+}
+
+// —— 候选配置导入 ——
+async function importCand(){
+  const txt = $('cand').value.trim(); const out = $('impout');
+  if(!txt){ out.textContent='请先粘贴候选配置 JSON'; return; }
+  let obj; try{ obj = JSON.parse(txt); }catch(e){ out.textContent='JSON 解析失败: '+e; return; }
+  obj.confirm = $('confirm').checked;
+  try{
+    const r = await fetch('/config/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});
+    const j = await r.json().catch(()=>({}));
+    out.textContent = 'HTTP '+r.status+'\n'+JSON.stringify(j,null,2);
+    if(obj.confirm) refreshAll();
+  }catch(e){ out.textContent='请求失败: '+e; }
+}
+
+// —— SSE ——
+function connectSSE(){
+  const es = new EventSource('/events');
+  es.onopen = ()=>{ $('conn').textContent='SSE 已连接'; $('dot').className='dot on'; };
+  es.onmessage = (m)=>{
+    try{
+      const v = JSON.parse(m.data);
+      if(v && (v.qyd_id || v.status === 'no_decisions_yet')) { renderBanner(v, lastSummary); renderSuggest(v); }
+    }catch(e){}
+    pullDecisions(); pullReadings(); pullSummary();
+  };
+  es.onerror = ()=>{ $('conn').textContent='SSE 断开（3s 重连）'; $('dot').className='dot off'; };
+  $('conn').textContent = 'SSE 连接中…';
+}
+
+function setupLive(){
+  liveOn = true; $('btn-live').className='sm on';
+  if(liveTimer) clearInterval(liveTimer);
+  liveTimer = setInterval(()=>{ pullReadings(); pullSummary(); pullDecisions(); }, 5000);
+}
+function stopLive(){ liveOn=false; $('btn-live').className='sm'; if(liveTimer){clearInterval(liveTimer); liveTimer=null;} }
+
+document.querySelectorAll('#live-filt .chip').forEach(ch=>{
+  ch.onclick = ()=>{
+    document.querySelectorAll('#live-filt .chip').forEach(c=>c.classList.remove('on'));
+    ch.classList.add('on'); livePoint = ch.getAttribute('data-pt') || 'all'; renderLive();
+  };
+});
+$('live-q').addEventListener('input', (e)=>{ liveQuery = e.target.value || ''; renderLive(); });
+if($('hdr-tz')) $('hdr-tz').textContent = '时区 ' + tzLabel();
+
+$('btn-refresh').onclick = refreshAll;
+$('btn-live').onclick = ()=>{ liveOn ? stopLive() : setupLive(); };
+$('btn-live-now').onclick = pullReadings;
+$('btn-sites').onclick = pullSummary;
+$('imp').onclick = importCand;
+if($('btn-backup')) $('btn-backup').onclick = doBackup;
+if($('btn-backup-dl')) $('btn-backup-dl').onclick = ()=>{ window.location = '/api/backup/download'; };
+document.addEventListener('keydown',(e)=>{ if(e.key==='Escape'){ $('dec-payload').style.display='none'; } });
+
+// —— ⑧ 厩舍阳宅（S4 旁路，只读、默认关）——
+let resCluster = 'Z1.1';
+function resOn(){ try{ return localStorage.getItem('qy_res_card') === '1'; }catch(e){ return false; } }
+function setResCard(on){
+  try{ localStorage.setItem('qy_res_card', on ? '1' : '0'); }catch(e){}
+  const c = $('card-res'); if(!c) return;
+  c.style.display = on ? '' : 'none';
+  if(on) pullResidence();
+}
+async function pullResidence(){
+  const c = $('card-res'); if(!c || c.style.display === 'none') return;
+  const p = new URLSearchParams({cluster: resCluster});
+  if(lastSettings.site) p.set('site', lastSettings.site);
+  if(lastSettings.points && lastSettings.points.length) p.set('points', lastSettings.points.join(','));
+  try{
+    const r = await fetch('/api/residence?' + p.toString());
+    const d = await r.json();
+    if(!r.ok || !d.ok){ $('res-out').textContent = '计算失败：' + (d.error || ('HTTP ' + r.status)); return; }
+    const x = d.residence || {};
+    const caps = (x.caps||[]).join('、') || '无';
+    const warn = (x.warnings||[]).map(w=>'⚠ '+esc(w)).join('；');
+    $('res-out').innerHTML =
+      '<div><b>ANRI ' + fmtNum(x.anri,1) + '</b>（' + esc(x.grade||'—') + '） · 原始 ' + fmtNum(x.anri_raw,1) +
+      ' · Ψ ' + fmtNum(x.psi,2) + ' · K_bal ' + fmtNum(x.k_bal,4) + ' · Alert ' + esc(x.alert) +
+      ' · 簇 ' + esc(x.cluster||'') + ' ' + esc(x.species||'') + ' · 季 ' + esc(d.season||'—') + '</div>' +
+      '<div>封顶/熔断：' + esc(caps) + (x.provisional ? ' · <span class="tag l2">◆未验证，仅供初筛</span>' : '') +
+      ' · 静态 ' + esc(d.n_static) + ' 项 / 动态 ' + esc(d.n_dynamic) + ' 项' + (warn ? '<br>' + warn : '') + '</div>' +
+      '<div class="small" style="margin-top:4px">' + esc(d.note||'') + '</div>';
+    const dims = x.dims || {};
+    let h = '<table><thead><tr><th>维</th><th class="num">R</th><th class="num">R̃</th><th class="num">p</th><th class="num">w</th></tr></thead><tbody>';
+    Object.keys(dims).forEach(k=>{ const v = dims[k]; h += '<tr><td>' + esc(k) + '</td><td class="num">' + fmtNum(v.r,4) + '</td><td class="num">' + fmtNum(v.r_tilde,4) + '</td><td class="num">' + fmtNum(v.p,4) + '</td><td class="num">' + fmtNum(v.w,4) + '</td></tr>'; });
+    h += '</tbody></table>';
+    $('res-dims').innerHTML = h;
+  }catch(e){ $('res-out').textContent = '请求失败: ' + e; }
+}
+document.querySelectorAll('[data-res-cluster]').forEach(ch=>{
+  ch.onclick = ()=>{ document.querySelectorAll('[data-res-cluster]').forEach(c=>c.classList.remove('on')); ch.classList.add('on'); resCluster = ch.getAttribute('data-res-cluster'); pullResidence(); };
+});
+if($('btn-res')) $('btn-res').onclick = pullResidence;
+if($('btn-res-off')) $('btn-res-off').onclick = ()=> setResCard(false);
+if($('btn-res-on')) $('btn-res-on').onclick = ()=> setResCard(true);
+setResCard(resOn());
+if(resOn()) { /* 由 setResCard 触发计算 */ }
+
+refreshAll();
+connectSSE();
+setupLive();
+function fmtClock(d){
+  const p = n => String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+}
+function tickClock(){ const el = $('hdr-clock'); if(el) el.textContent = fmtClock(new Date()); }
+tickClock(); setInterval(tickClock, 1000);
+
+// —— NTP 对时状态（/api/time：本机时间 + chrony 偏移 + 同步标记；失败也不影响时钟）——
+async function pullTime(){
+  try{
+    const r = await fetch('/api/time'); if(!r.ok) return;
+    const d = await r.json();
+    const b = $('hdr-ntp'); if(!b) return;
+    const ntp = d.ntp || {};
+    const off = (ntp.offset_ms === null || ntp.offset_ms === undefined) ? null : Number(ntp.offset_ms);
+    if(ntp.synced){
+      b.className = 'badge ntp-ok';
+      b.textContent = 'NTP 已同步' + (off === null ? '' : (' · 偏差 ' + (off>=0?'+':'') + off + ' ms'));
+    } else {
+      b.className = 'badge ntp-bad';
+      b.textContent = 'NTP 未同步' + (ntp.source ? (' · ' + ntp.source) : '');
+    }
+    b.title = 'NTP 对时：' + JSON.stringify(ntp);
+  }catch(e){}
+}
+pullTime(); setInterval(pullTime, 30000);
+</script></body></html>

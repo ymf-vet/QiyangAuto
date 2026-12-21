@@ -1,0 +1,168 @@
+{
+  "meta": {
+    "id": "QYD-A-BR02-20260808-1400-002-v3",
+    "type": "A",
+    "medium": "air",
+    "cluster": "Z2.1",
+    "site": "BR02/house_1",
+    "subject": "肉鸡舍连续未达标升级链（D.26，v1→v2→v3）",
+    "grade": "C"
+  },
+  "composite": {
+    "status": "ESCALATED",
+    "consecutive_fails": 2,
+    "S_QY": 0.8,
+    "rounds": [
+      {
+        "tag": "t0",
+        "objects": [
+          [
+            "R1",
+            "M_HSI",
+            1.11
+          ],
+          [
+            "R1",
+            "NH3",
+            0.6
+          ],
+          [
+            "R1",
+            "RH",
+            0.0
+          ],
+          [
+            "R1",
+            "wind",
+            0.5
+          ]
+        ],
+        "r_worst": 1.11,
+        "level_calc": 3,
+        "critical": true,
+        "S_QY": 0.94,
+        "outcome": null,
+        "rolled_back": false
+      },
+      {
+        "tag": "v1",
+        "objects": [
+          [
+            "R1",
+            "M_HSI",
+            1.03
+          ],
+          [
+            "R1",
+            "NH3",
+            0.1
+          ],
+          [
+            "R1",
+            "RH",
+            0.1333
+          ],
+          [
+            "R1",
+            "wind",
+            -0.25
+          ]
+        ],
+        "r_worst": 1.03,
+        "level_calc": 3,
+        "critical": true,
+        "S_QY": 0.91,
+        "outcome": "fail",
+        "rolled_back": false
+      },
+      {
+        "tag": "v2",
+        "objects": [
+          [
+            "R1",
+            "M_HSI",
+            0.84
+          ],
+          [
+            "R1",
+            "NH3",
+            0.0
+          ],
+          [
+            "R1",
+            "RH",
+            0.8
+          ],
+          [
+            "R1",
+            "wind",
+            -0.25
+          ]
+        ],
+        "r_worst": 0.84,
+        "level_calc": 3,
+        "critical": false,
+        "S_QY": 0.8,
+        "outcome": "fail",
+        "rolled_back": true
+      }
+    ]
+  },
+  "points": [],
+  "group": {
+    "level_calc": 3,
+    "level_issued": 3
+  },
+  "measures": [
+    {
+      "name": "增强风速",
+      "quadrant": "W↑",
+      "note": "ΔT_wind=-κ_s·v^0.6；冬季防贼风",
+      "code": "QM02"
+    },
+    {
+      "name": "调整机械通风",
+      "quadrant": "W↑,R气体↓",
+      "note": "冬季最小通风量与保温折中",
+      "code": "QM05"
+    },
+    {
+      "name": "转交兽医",
+      "quadrant": "职责边界外",
+      "note": "不计入措施向量u",
+      "code": "HANDOVER_VET"
+    },
+    {
+      "name": "转交Φ3饲养管理",
+      "quadrant": "职责边界外",
+      "note": "不计入措施向量u",
+      "code": "HANDOVER_PHI3"
+    }
+  ],
+  "_verdict": "ESCALATED · 连续2次未达标",
+  "_expect": {
+    "r_t0": {
+      "M_HSI": 1.11,
+      "NH3": 0.6,
+      "RH": 0.0,
+      "wind": 0.5
+    },
+    "r_v2": {
+      "M_HSI": 0.84,
+      "RH": 0.8
+    },
+    "level_calc": {
+      "t0": 3,
+      "v1": 3,
+      "v2": 3
+    },
+    "S_QY": [
+      0.94,
+      0.91,
+      0.8
+    ],
+    "consecutive_fails": 2,
+    "status": "ESCALATED",
+    "note": "v2等级降1级但位置级3>2→未达标；连续两次→转交；教学点：等级下降≠部分达标"
+  }
+}

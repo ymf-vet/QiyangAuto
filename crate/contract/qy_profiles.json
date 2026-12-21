@@ -1,0 +1,351 @@
+{
+  "_note": "判据档案（版本 QY-PC-1.1：air:Z1.2 已按本场 NJ01 134.25h 读数标定 ①/C，其余三档仍为演示值 ◇D）：medium:cluster → 对象清单。顺序即主判据优先序，首个对象 = 主判据（D1）。数值取自 qy_cases.json 的 7 个演示单；真上线前须按 A7 本地标定并升版本。limiting=true 表示该象为限制象（v0.1 缺测上调用同型场地先验 ◇D 兜底，D.10）。 source = 该对象从原始读数派生所需的最少观测量（判据 code → 读数 code）；供历史/气象等缺项数据源做降级派生（缺项回退值另见 --fallback）。 grade=该对象置信级(A–D，J.10.1；演示未标定一律 D)；grade_src=A7 来源号(①本场实测②正文/J临界③E.1.1缺省④E.7生成先验；②的 d_c 多为 ◇ 故综合 grade 仍 D)。保留 source 为派生入参映射，二者不混用。",
+  "PROFILES": {
+    "air:Z1.2": {
+      "medium": "air",
+      "cluster": "Z1.2",
+      "species": "奶牛",
+      "hcsi_defaults": {
+        "t_tn": 25.0,
+        "w_s": 1.0,
+        "proxy": "T_db",
+        "grade": "D",
+        "grade_src": "④",
+        "note": "E.4.1 奶牛适宜温区 5–25 → UCT 25；w_s 原文无数值 → 1.0 占位（待①标定）；Φ_T^micro 取 T_db（12-20 拍板）"
+      },
+      "objects": [
+        {
+          "code": "M_HSI",
+          "type": "down",
+          "tau": 39.4,
+          "dc": 3.0,
+          "limiting": true,
+          "source": {
+            "T_db": "QR.RA.01"
+          },
+          "grade": "C",
+          "grade_src": "①",
+          "cal": {
+            "n": 395,
+            "method": "down: P70/P95",
+            "note": "t_eq 用 T_db 降级、冬季低温；非热应激阈值（夏季需复标）"
+          }
+        },
+        {
+          "code": "cold",
+          "type": "down_low",
+          "tau": -1.3,
+          "dc": 1.1,
+          "source": {
+            "T_db": "QR.RA.01"
+          },
+          "grade": "C",
+          "grade_src": "①",
+          "cal": {
+            "n": 395,
+            "method": "down_low: P10/P2",
+            "note": "冬季单季，下限候选存在季节偏差"
+          }
+        },
+        {
+          "code": "RH",
+          "type": "band",
+          "tau": [
+            62.0,
+            86.0
+          ],
+          "dc": [
+            15.1,
+            10.0
+          ],
+          "source": {
+            "RH": "QR.RA.02"
+          },
+          "grade": "C",
+          "grade_src": "①",
+          "cal": {
+            "n": 395,
+            "method": "band: P15/P85"
+          }
+        },
+        {
+          "code": "wind",
+          "type": "band",
+          "tau": [
+            1.2,
+            2.8
+          ],
+          "dc": [
+            0.5,
+            0.5
+          ],
+          "source": {
+            "wind": "QW.WC.01"
+          },
+          "grade": "C",
+          "grade_src": "①",
+          "cal": {
+            "n": 395,
+            "method": "band: P15/P85"
+          }
+        },
+        {
+          "code": "RL",
+          "type": "down",
+          "tau": 314,
+          "dc": 232,
+          "source": {
+            "RL": "QE.EC.01"
+          },
+          "grade": "C",
+          "grade_src": "①",
+          "cal": {
+            "n": 161,
+            "method": "down: 仅非零样本 P70/P95（全样本 59% 为 0 零膨胀跳过）"
+          }
+        },
+        {
+          "code": "NH3",
+          "type": "down",
+          "tau": 10,
+          "dc": 10,
+          "limiting": true,
+          "source": {
+            "NH3": "QR.RD.01"
+          },
+          "grade": "D",
+          "grade_src": "②"
+        }
+      ],
+      "calibration": {
+        "ref": "onsite:NJ01:20261220",
+        "source": "p4_snapshot/export_nj_20261220_1815.json",
+        "window": "2026-12-14T21:00Z..2026-12-20T11:15Z",
+        "span_hours": 134.25,
+        "frames": 395,
+        "readings": 3160,
+        "sensor": "Open-Meteo model（南京 32.06,118.80）非现场传感器",
+        "method": "百分位法：down τ=P70/dc=P95−P70；down_low τ=P10/dc=P10−P2；band τ=[P15,P85]/dc=[P15−P2,P98−P85]；RL 零膨胀(59% 为 0)取非零样本 n=161",
+        "applied": "2026-12-20",
+        "pc_ver": "QY-PC-1.1",
+        "note": "冬季单季 + T_eq=T_db 降级；候选经 B5 人工闸（用户 2026-12-20 指示）采纳为本场 ① 标定（grade=C），待现场传感器/多季复标后再升版本；NH3 窗口内无读数，保留演示值 D/②。回滚备份：backups/qy_profiles_QY-PC-1.0_demo_20261220.json"
+      }
+    },
+    "air:Z2.1": {
+      "medium": "air",
+      "cluster": "Z2.1",
+      "species": "蛋鸡",
+      "hcsi_defaults": {
+        "t_tn": 22.0,
+        "w_s": 1.0,
+        "proxy": "T_db",
+        "grade": "D",
+        "grade_src": "④",
+        "note": "E.4.1 蛋鸡适宜温区 18–22 → UCT 22；w_s=1.0 占位"
+      },
+      "objects": [
+        {
+          "code": "M_HSI",
+          "type": "down",
+          "tau": 68,
+          "dc": 10,
+          "limiting": true,
+          "source": {
+            "T_db": "QR.RA.01"
+          },
+          "grade": "D",
+          "grade_src": "②"
+        },
+        {
+          "code": "cold",
+          "type": "down_low",
+          "tau": 20.5,
+          "dc": 5.5,
+          "source": {
+            "T_db": "QR.RA.01"
+          },
+          "grade": "D",
+          "grade_src": "②"
+        },
+        {
+          "code": "NH3",
+          "type": "down",
+          "tau": 10,
+          "dc": 10,
+          "limiting": true,
+          "source": {
+            "NH3": "QR.RD.01"
+          },
+          "grade": "D",
+          "grade_src": "②"
+        },
+        {
+          "code": "wind",
+          "type": "band",
+          "tau": [
+            0.1,
+            0.3
+          ],
+          "dc": [
+            0.05,
+            0.5
+          ],
+          "source": {
+            "wind": "QW.WC.01"
+          },
+          "grade": "D",
+          "grade_src": "②"
+        },
+        {
+          "code": "grad",
+          "type": "down",
+          "tau": 1.0,
+          "dc": 2.0,
+          "source": {
+            "T_GRAD": "QT.TB.01"
+          },
+          "grade": "D",
+          "grade_src": "④"
+        }
+      ]
+    },
+    "air:Z1.1": {
+      "medium": "air",
+      "cluster": "Z1.1",
+      "species": "马",
+      "hcsi_defaults": {
+        "t_tn": 24.0,
+        "w_s": 1.0,
+        "proxy": "T_db",
+        "grade": "D",
+        "grade_src": "④",
+        "note": "E.4.1 马适宜温区 10–24 → UCT 24；w_s=1.0 占位"
+      },
+      "objects": [
+        {
+          "code": "dust",
+          "type": "down",
+          "tau": 2.5,
+          "dc": 2.5,
+          "limiting": true,
+          "source": {
+            "dust": "QR.RD.04"
+          },
+          "grade": "D",
+          "grade_src": "②"
+        },
+        {
+          "code": "NH3",
+          "type": "down",
+          "tau": 5,
+          "dc": 5,
+          "limiting": true,
+          "source": {
+            "NH3": "QR.RD.01"
+          },
+          "grade": "D",
+          "grade_src": "②"
+        },
+        {
+          "code": "cold",
+          "type": "down_low",
+          "tau": 6.5,
+          "dc": 6,
+          "source": {
+            "T_db": "QR.RA.01"
+          },
+          "grade": "D",
+          "grade_src": "②"
+        },
+        {
+          "code": "M_HSI",
+          "type": "down",
+          "tau": 70,
+          "dc": 10,
+          "limiting": true,
+          "source": {
+            "T_db": "QR.RA.01"
+          },
+          "grade": "D",
+          "grade_src": "②"
+        }
+      ]
+    },
+    "water:Z6.1": {
+      "medium": "water",
+      "cluster": "Z6.1",
+      "objects": [
+        {
+          "code": "DO",
+          "type": "up",
+          "tau": 5,
+          "dc": 2,
+          "limiting": true,
+          "source": {
+            "DO": "QR.RE.01"
+          },
+          "grade": "D",
+          "grade_src": "②"
+        },
+        {
+          "code": "NH3N",
+          "type": "down",
+          "tau": 0.1,
+          "dc": 0.4,
+          "limiting": true,
+          "source": {
+            "TAN": "QR.RE.03"
+          },
+          "grade": "D",
+          "grade_src": "②"
+        },
+        {
+          "code": "pH",
+          "type": "band",
+          "tau": [
+            7.5,
+            8.5
+          ],
+          "dc": [
+            0.5,
+            0.5
+          ],
+          "source": {
+            "pH": "QR.RE.02"
+          },
+          "grade": "D",
+          "grade_src": "②"
+        },
+        {
+          "code": "Tw",
+          "type": "band",
+          "tau": [
+            26,
+            31.5
+          ],
+          "dc": [
+            2.5,
+            2.5
+          ],
+          "source": {
+            "Tw": "QR.RE.04"
+          },
+          "grade": "D",
+          "grade_src": "②"
+        },
+        {
+          "code": "flow",
+          "type": "up",
+          "tau": 3,
+          "dc": 3,
+          "source": {
+            "flow": "QR.RE.05"
+          },
+          "grade": "D",
+          "grade_src": "④"
+        }
+      ]
+    }
+  },
+  "pc_ver": "QY-PC-1.1"
+}

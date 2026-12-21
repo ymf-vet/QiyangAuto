@@ -1,0 +1,35 @@
+# Rust 构建产物
+crate/target/
+target/
+
+# 数据库与运行时状态（含业务数据，绝不入库）
+*.db
+# 例外：脱敏后的实测数据集测试快照必须随仓库发布
+!testdata/nj01_20261215_20261221.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.db.bak
+*.bak
+*.bak-*
+
+# 运行时状态 / 日志 / 备份
+/state/
+/log/
+/backup/
+*.log
+
+# 本地配置与密钥（真实值只留本地）
+*.env
+config.local.toml
+push.env
+*.key
+*.pem
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp

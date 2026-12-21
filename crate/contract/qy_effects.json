@@ -1,0 +1,20 @@
+{
+  "_note": "D.6 措施效应系数（演示先验 ◇D，未本地标定；真上线前按 A7/A5 用本场数据标定并升版本）。targets: 判据对象 code → 对判据 x 的加性改变（耦合重算 r 时叠加，物理量做非负截断）。cost: 相对单位成本（预算约束用）。HANDOVER_* 不计入措施向量 u，不进本表。",
+  "EFFECTS": {
+    "QM01": {"cost": 1.0, "targets": {"RL": -330.0, "M_HSI": -3.0}},
+    "QM02": {"cost": 1.0, "targets": {"wind": 0.8, "M_HSI": -4.0}},
+    "QM03": {"cost": 2.0, "targets": {"M_HSI": -5.0}},
+    "QM04": {"cost": 1.5, "targets": {"grad": -1.0, "M_HSI": -1.5}},
+    "QM05": {"cost": 1.0, "targets": {"NH3": -4.0, "M_HSI": -2.0}},
+    "QM06": {"cost": 2.0, "targets": {"NH3": -5.0, "dust": -1.5}},
+    "QM07": {"cost": 1.0, "targets": {"wind": -0.3}},
+    "QM08": {"cost": 1.5, "targets": {"cold": 2.0}},
+    "QM09": {"cost": 0.5, "targets": {"M_HSI": -1.0}},
+    "QM10": {"cost": 2.0, "targets": {"M_HSI": -2.0}},
+    "QM11": {"cost": 1.0, "targets": {"M_HSI": -0.5}},
+    "QM12": {"cost": 3.0, "targets": {"M_HSI": -3.0, "NH3": -1.0}},
+    "QM13": {"cost": 3.0, "targets": {"RL": -150.0, "M_HSI": -1.5}},
+    "QM14": {"cost": 1.5, "targets": {"DO": 2.0, "flow": 0.5}},
+    "QM15": {"cost": 1.5, "targets": {"Tw": -1.0, "DO": 0.5}}
+  }
+}

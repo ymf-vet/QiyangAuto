@@ -1,0 +1,131 @@
+{
+  "meta": {
+    "id": "QYD-M-DF01-20261113-0900-001-v1",
+    "type": "M",
+    "medium": "air",
+    "cluster": "Z1.2",
+    "site": "DF01/barn_south",
+    "n_animals": 200,
+    "subject": "奶牛场立冬监测单（D.13，全0级）",
+    "grade": "C",
+    "pc_ver": "QY-PC-1.0",
+    "p_exp": 0.0
+  },
+  "composite": {
+    "S_QY": 0.0,
+    "status": "正常",
+    "level_group_calc": 0,
+    "level_group_issued": 0,
+    "level_group_symbol": "○0",
+    "issue_rules": []
+  },
+  "points": [
+    {
+      "id": "P1",
+      "objects": {
+        "M_HSI": {
+          "r": -1.57,
+          "level_calc": 0,
+          "critical": false
+        },
+        "cold": {
+          "r": -1.2167,
+          "level_calc": 0,
+          "critical": false
+        },
+        "RH": {
+          "r": -0.6,
+          "level_calc": 0,
+          "critical": false
+        },
+        "wind": {
+          "r": -0.6667,
+          "level_calc": 0,
+          "critical": false
+        },
+        "RL": {
+          "r": -0.58,
+          "level_calc": 0,
+          "critical": false
+        },
+        "NH3": {
+          "r": -0.4,
+          "level_calc": 0,
+          "critical": false
+        }
+      },
+      "r": -0.4,
+      "r_primary": -1.57,
+      "level_calc": 0,
+      "critical": false,
+      "level_symbol": "○0"
+    },
+    {
+      "id": "P2",
+      "objects": {
+        "M_HSI": {
+          "r": -1.68,
+          "level_calc": 0,
+          "critical": false
+        },
+        "NH3": {
+          "r": -0.5,
+          "level_calc": 0,
+          "critical": false
+        }
+      },
+      "r": -0.5,
+      "r_primary": -1.68,
+      "level_calc": 0,
+      "critical": false,
+      "level_symbol": "○0"
+    },
+    {
+      "id": "P3",
+      "objects": {
+        "M_HSI": {
+          "r": -1.77,
+          "level_calc": 0,
+          "critical": false
+        },
+        "NH3": {
+          "r": -0.45,
+          "level_calc": 0,
+          "critical": false
+        }
+      },
+      "r": -0.45,
+      "r_primary": -1.77,
+      "level_calc": 0,
+      "critical": false,
+      "level_symbol": "○0"
+    }
+  ],
+  "group": {
+    "level_calc": 0,
+    "level_issued": 0,
+    "p_exp": 0.0
+  },
+  "measures": [],
+  "_verdict": "○0 / S_QY=0.000 / 0措施",
+  "_expect": {
+    "r": {
+      "P1_M_HSI": -1.57,
+      "P1_RH": -0.6,
+      "P1_wind": -0.67,
+      "P1_RL": -0.58,
+      "P1_NH3": -0.4,
+      "P3_M_HSI": -1.77
+    },
+    "level_calc": {
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
+    },
+    "S_QY": 0.0,
+    "group_calc": 0,
+    "group_issued": 0,
+    "status": "归档",
+    "note": "全0级无干预；监测单无P/X/V；10:00常规续单"
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "_note": "气阳单机读输入，取自《喻马分气阳》D.8 序列化示例与 D.13-D.26 实例集。每点判据 obj：{type: up/down/band, x:实测, tau:阈值或[lo,hi], dc:临界距离或[dc_lo,dc_hi]}。expect 为回归基准（各判据 r/级、S_QY、群体级、状态、验证结论）。全部为虚构演示数据。primary 为点位主判据 code（显式声明，不依赖 objects 键插入顺序）；after 为复测覆盖 point_id → {code: x}（取气阳原文 D.8/D.16/D.19/D.23 的复测值），按主判据重算级后判 pass/partial/fail。",
+
+  "EX-01": {
+    "id": "QYD-A-DF01-20260715-1330-001-v1", "type": "A", "medium": "air",
+    "cluster": "Z1.2", "site": "DF01/barn_south", "n_animals": 200,
+    "subject": "奶牛场热应激处置单（D.8 票面，正文8.1）",
+    "grade": "C", "pc_ver": "QY-PC-1.0",
+    "p_exp": 1.0,
+    "points": [
+      {"id": "P1", "primary": "M_HSI", "objects": {"M_HSI": {"type": "down", "x": 86.2, "tau": 72, "dc": 10}}},
+      {"id": "P2", "primary": "M_HSI", "objects": {"M_HSI": {"type": "down", "x": 82.1, "tau": 72, "dc": 10}}},
+      {"id": "P3", "primary": "M_HSI", "objects": {"M_HSI": {"type": "down", "x": 76.4, "tau": 72, "dc": 10}}}
+    ],
+    "measures": ["QM01", "QM02", "QM09"],
+    "after": {"P1": {"M_HSI": 74.8}},
+    "expect": {
+      "r": {"P1": 1.42, "P2": 1.01, "P3": 0.44},
+      "level_calc": {"P1": 3, "P2": 3, "P3": 2},
+      "critical": {"P1": true, "P2": true, "P3": false},
+      "S_QY": 0.99, "group_calc": 3, "group_issued": 3,
+      "validation": "partial",
+      "note": "P1 74.8→r=0.28 仍▲2，判部分达标（D.8 说明）"
+    }
+  },
+
+  "EX-02": {
+    "id": "QYD-M-DF01-20261113-0900-001-v1", "type": "M", "medium": "air",
+    "cluster": "Z1.2", "site": "DF01/barn_south", "n_animals": 200,
+    "subject": "奶牛场立冬监测单（D.13，全0级）",
+    "grade": "C", "pc_ver": "QY-PC-1.0",
+    "p_exp": 0.0,
+    "points": [
+      {"id": "P1", "primary": "M_HSI", "objects": {
+        "M_HSI": {"type": "down", "x": 56.3, "tau": 72, "dc": 10},
+        "cold": {"type": "down_low", "x": 13.8, "tau": 6.5, "dc": 6},
+        "RH": {"type": "band", "x": 66, "tau": [50, 75], "dc": [20, 15]},
+        "wind": {"type": "band", "x": 0.70, "tau": [0.5, 2.0], "dc": [0.3, 3.0]},
+        "RL": {"type": "down", "x": 210, "tau": 500, "dc": 500},
+        "NH3": {"type": "down", "x": 6.0, "tau": 10, "dc": 10}
+      }},
+      {"id": "P2", "primary": "M_HSI", "objects": {
+        "M_HSI": {"type": "down", "x": 55.2, "tau": 72, "dc": 10},
+        "NH3": {"type": "down", "x": 5.0, "tau": 10, "dc": 10}
+      }},
+      {"id": "P3", "primary": "M_HSI", "objects": {
+        "M_HSI": {"type": "down", "x": 54.3, "tau": 72, "dc": 10},
+        "NH3": {"type": "down", "x": 5.5, "tau": 10, "dc": 10}
+      }}
+    ],
+    "measures": [],
+    "expect": {
+      "r": {"P1_M_HSI": -1.57, "P1_RH": -0.60, "P1_wind": -0.67, "P1_RL": -0.58, "P1_NH3": -0.40, "P3_M_HSI": -1.77},
+      "level_calc": {"P1": 0, "P2": 0, "P3": 0},
+      "S_QY": 0.00, "group_calc": 0, "group_issued": 0,
+      "status": "归档",
+      "note": "全0级无干预；监测单无P/X/V；10:00常规续单"
+    },
+    "dew_check": {"T_dp_13.8_66": 7.55, "dT_wind": -1.45, "M_HSI": 56.3, "kappa_s": 1.8}
+  },
+
+  "EX-03": {
+    "id": "QYD-W-DF01-20260715-1230-004-v1", "type": "W", "medium": "air",
+    "cluster": "Z1.2", "site": "DF01/barn_south", "n_animals": 200,
+    "subject": "奶牛场趋势预升预警单（D.14）",
+    "grade": "C", "pc_ver": "QY-PC-1.0",
+    "p_exp": 1.0,
+    "points": [
+      {"id": "P1", "primary": "M_HSI", "objects": {"M_HSI": {"type": "down", "x": 77.1, "tau": 72, "dc": 10}}},
+      {"id": "P2", "primary": "M_HSI", "objects": {"M_HSI": {"type": "down", "x": 75.4, "tau": 72, "dc": 10}}},
+      {"id": "P3", "primary": "M_HSI", "objects": {"M_HSI": {"type": "down", "x": 73.2, "tau": 72, "dc": 10}}}
+    ],
+    "forecast": {"delta_T_eq": 2.5, "P1": {"M_HSI": 80.5}, "P2": {"M_HSI": 78.7}, "P3": {"M_HSI": 76.5}},
+    "trend_uplift": true,
+    "measures": ["QM01", "QM02", "QM09"],
+    "expect": {
+      "r": {"P1": 0.51, "P2": 0.34, "P3": 0.12},
+      "level_calc": {"P1": 2, "P2": 2, "P3": 2},
+      "S_QY": 0.45, "S_QY_forecast": 0.81,
+      "group_calc": 2, "group_issued": 3,
+      "status": "升级",
+      "note": "1h外推越■3，按D.4.2趋势预升，复测改15min"
+    }
+  },
+
+  "EX-04": {
+    "id": "QYD-A-EG01-20260108-0730-002-v1", "type": "A", "medium": "air",
+    "cluster": "Z2.1", "site": "EG01/house_3", "n_animals": 30000,
+    "subject": "蛋鸡舍冬季热分层与氨气处置单（D.16，多象并发）",
+    "grade": "C", "pc_ver": "QY-PC-1.0",
+    "p_exp": 1.0,
+    "points": [
+      {"id": "L1", "primary": "cold", "objects": {
+        "cold": {"type": "down_low", "x": 16.0, "tau": 20.5, "dc": 5.5},
+        "NH3": {"type": "down", "x": 17.0, "tau": 10, "dc": 10},
+        "wind": {"type": "band", "x": 0.08, "tau": [0.1, 0.3], "dc": [0.05, 0.5]},
+        "M_HSI": {"type": "down", "x": 60.2, "tau": 68, "dc": 10}
+      }},
+      {"id": "L2", "primary": "NH3", "objects": {
+        "NH3": {"type": "down", "x": 18.5, "tau": 10, "dc": 10},
+        "M_HSI": {"type": "down", "x": 67.1, "tau": 68, "dc": 10}
+      }},
+      {"id": "L3", "primary": "M_HSI", "objects": {
+        "M_HSI": {"type": "down", "x": 73.8, "tau": 68, "dc": 10},
+        "NH3": {"type": "down", "x": 13.0, "tau": 10, "dc": 10},
+        "wind": {"type": "band", "x": 0.20, "tau": [0.1, 0.3], "dc": [0.5, 0.5]}
+      }},
+      {"id": "barn", "primary": "grad", "objects": {
+        "grad": {"type": "down", "x": 2.8, "tau": 1.0, "dc": 2.0}
+      }}
+    ],
+    "measures": ["QM04", "QM05", "QM08"],
+    "after": {
+      "L1": {"cold": 20.6},
+      "L2": {"NH3": 9.5},
+      "L3": {"M_HSI": 69.6},
+      "barn": {"grad": 0.8}
+    },
+    "expect": {
+      "r": {"L1_cold": 0.82, "L1_NH3": 0.70, "L1_wind": 0.40, "L2_NH3": 0.85, "L3_M_HSI": 0.58, "L3_NH3": 0.30, "L3_wind": -0.20, "barn_grad": 0.90},
+      "level_calc": {"L1": 3, "L2": 3, "L3": 2, "barn": 3},
+      "S_QY": 0.85, "group_calc": 3, "group_issued": 3,
+      "validation": "partial",
+      "note": "冷热并存多象并发；循环风扇+分时通风后梯度氨达标，顶层仍▲2→部分达标"
+    }
+  },
+
+  "EX-05": {
+    "id": "QYD-A-SP07-20260820-0530-001-v1", "type": "A", "medium": "water",
+    "cluster": "Z6.1", "site": "SP07/pond_07", "n_animals": 270000,
+    "subject": "对虾池塘低氧处置单（D.19，水介质）",
+    "grade": "C", "pc_ver": "QY-PC-1.0",
+    "p_exp": 0.30,
+    "points": [
+      {"id": "W1", "primary": "DO", "objects": {
+        "DO": {"type": "up", "x": 2.4, "tau": 5, "dc": 2},
+        "flow": {"type": "up", "x": 1, "tau": 3, "dc": 3},
+        "NH3N": {"type": "down", "x": 0.15, "tau": 0.1, "dc": 0.4},
+        "pH": {"type": "band", "x": 8.6, "tau": [7.5, 8.5], "dc": [0.5, 0.5]},
+        "Tw": {"type": "band", "x": 30.8, "tau": [26, 31.5], "dc": [2.5, 2.5]}
+      }},
+      {"id": "W2", "primary": "DO", "objects": {
+        "DO": {"type": "up", "x": 5.8, "tau": 5, "dc": 2},
+        "NH3N": {"type": "down", "x": 0.09, "tau": 0.1, "dc": 0.4}
+      }},
+      {"id": "W3", "primary": "DO", "objects": {
+        "DO": {"type": "up", "x": 3.6, "tau": 5, "dc": 2},
+        "flow": {"type": "up", "x": 3, "tau": 3, "dc": 3}
+      }}
+    ],
+    "measures": ["QM14", "QM15", "QM09", "HANDOVER_PHI3"],
+    "after": {"W1": {"DO": 5.2}, "W2": {"DO": 6.0}, "W3": {"DO": 5.5}},
+    "expect": {
+      "r": {"W1_DO": 1.30, "W1_flow": 0.67, "W1_NH3N": 0.13, "W1_pH": 0.20, "W1_Tw": -0.28, "W2_DO": -0.40, "W3_DO": 0.70},
+      "level_calc": {"W1": 3, "W2": 0, "W3": 3},
+      "critical": {"W1": true},
+      "S_QY": 0.98, "group_calc": 3, "group_issued": 3,
+      "validation": "pass",
+      "nh3_check": {"TAN": 0.60, "f_NH3": 0.2524, "NH3N": 0.15},
+      "note": "p_exp=5%+25%=30%≥10%→群体级3；增氧换水后全≤◐1达标关单"
+    }
+  },
+
+  "EX-06": {
+    "id": "QYD-A-EQ01-20261113-0800-001-v1", "type": "A", "medium": "air",
+    "cluster": "Z1.1", "site": "EQ01/stable_1", "n_animals": 12,
+    "subject": "马厩粉尘与缺测象处置单（D.23，A3缺测上调）",
+    "grade": "C", "pc_ver": "QY-PC-1.0", "manual_review_required": true,
+    "p_exp": 1.0,
+    "points": [
+      {"id": "E1", "primary": "dust", "objects": {
+        "dust": {"type": "down", "x": 4.5, "tau": 2.5, "dc": 2.5},
+        "NH3": {"type": "down", "x": 8, "tau": 5, "dc": 5},
+        "cold": {"type": "down_low", "x": 11.5, "tau": 6.5, "dc": 6},
+        "M_HSI": {"type": "down", "x": 53.6, "tau": 70, "dc": 10}
+      }}
+    ],
+    "missing": {"quadrants": ["W"], "limiting_freq_7d": 0.71},
+    "issue_rules": [{"rule_id": "D.10-missing-uplift", "reason": "W missing & limiting 71%", "evidence": "7d history", "delta": 1}],
+    "measures": ["QM06", "QM05", "HANDOVER_PHI3"],
+    "after": {"E1": {"dust": 2.2}},
+    "expect": {
+      "r": {"E1_dust": 0.80, "E1_NH3": 0.60, "E1_cold": -0.83, "E1_M_HSI": -1.64},
+      "level_calc": {"E1": 3}, "level_issued": {"E1": 3},
+      "S_QY": 0.77, "group_calc": 3, "group_issued": 4,
+      "validation": "pass",
+      "note": "风象缺测且为限制象71%→群体发布级上调3*（内部4），位置级不变；更换垫料后达标"
+    }
+  },
+
+  "EX-07": {
+    "id": "QYD-A-BR02-20260808-1400-002-v3", "type": "A", "medium": "air",
+    "cluster": "Z2.1", "site": "BR02/house_1", "n_animals": 12000,
+    "subject": "肉鸡舍连续未达标升级链（D.26，v1→v2→v3）",
+    "grade": "C", "pc_ver": "QY-PC-1.0",
+    "p_exp": 1.0,
+    "rounds": [
+      {"tag": "t0", "points": {"R1": {"M_HSI": 80.6, "NH3": 16, "RH": 70, "wind": 0.6}}, "S_QY": 0.94},
+      {"tag": "v1", "points": {"R1": {"M_HSI": 79.8, "NH3": 11, "RH": 72, "wind": 1.2}}, "S_QY": 0.91, "outcome": "fail"},
+      {"tag": "v2", "points": {"R1": {"M_HSI": 77.9, "NH3": 10, "RH": 82, "wind": 1.2}}, "S_QY": 0.80, "outcome": "fail", "rolled_back": true}
+    ],
+    "tau": {"mhsi": 69.5, "nh3": 10, "rh": [50, 70], "wind": [1.0, 3.0]},
+    "dc": {"mhsi": 10, "nh3": 10, "rh_hi": 15, "rh_lo": 20, "wind_lo": 0.8, "wind_hi": 1.0},
+    "expect": {
+      "r_t0": {"M_HSI": 1.11, "NH3": 0.60, "RH": 0.00, "wind": 0.50},
+      "r_v2": {"M_HSI": 0.84, "RH": 0.80},
+      "level_calc": {"t0": 3, "v1": 3, "v2": 3},
+      "S_QY": [0.94, 0.91, 0.80],
+      "consecutive_fails": 2,
+      "status": "ESCALATED",
+      "note": "v2等级降1级但位置级3>2→未达标；连续两次→转交；教学点：等级下降≠部分达标"
+    }
+  }
+}

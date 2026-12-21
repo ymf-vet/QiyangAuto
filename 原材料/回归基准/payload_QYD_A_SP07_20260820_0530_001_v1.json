@@ -1,0 +1,160 @@
+{
+  "meta": {
+    "id": "QYD-A-SP07-20260820-0530-001-v1",
+    "type": "A",
+    "medium": "water",
+    "cluster": "Z6.1",
+    "site": "SP07/pond_07",
+    "n_animals": 270000,
+    "subject": "对虾池塘低氧处置单（D.19，水介质）",
+    "grade": "C",
+    "pc_ver": "QY-PC-1.0",
+    "p_exp": 0.3
+  },
+  "composite": {
+    "S_QY": 0.98,
+    "status": "处置",
+    "level_group_calc": 3,
+    "level_group_issued": 3,
+    "level_group_symbol": "■3",
+    "issue_rules": []
+  },
+  "points": [
+    {
+      "id": "W1",
+      "objects": {
+        "DO": {
+          "r": 1.3,
+          "level_calc": 3,
+          "critical": true
+        },
+        "flow": {
+          "r": 0.6667,
+          "level_calc": 3,
+          "critical": false
+        },
+        "NH3N": {
+          "r": 0.125,
+          "level_calc": 2,
+          "critical": false
+        },
+        "pH": {
+          "r": 0.2,
+          "level_calc": 2,
+          "critical": false
+        },
+        "Tw": {
+          "r": -0.28,
+          "level_calc": 1,
+          "critical": false
+        }
+      },
+      "r": 1.3,
+      "r_primary": 1.3,
+      "level_calc": 3,
+      "critical": true,
+      "level_symbol": "■3"
+    },
+    {
+      "id": "W2",
+      "objects": {
+        "DO": {
+          "r": -0.4,
+          "level_calc": 0,
+          "critical": false
+        },
+        "NH3N": {
+          "r": -0.025,
+          "level_calc": 1,
+          "critical": false
+        }
+      },
+      "r": -0.025,
+      "r_primary": -0.4,
+      "level_calc": 0,
+      "critical": false,
+      "level_symbol": "○0"
+    },
+    {
+      "id": "W3",
+      "objects": {
+        "DO": {
+          "r": 0.7,
+          "level_calc": 3,
+          "critical": false
+        },
+        "flow": {
+          "r": 0.0,
+          "level_calc": 1,
+          "critical": false
+        }
+      },
+      "r": 0.7,
+      "r_primary": 0.7,
+      "level_calc": 3,
+      "critical": false,
+      "level_symbol": "■3"
+    }
+  ],
+  "group": {
+    "level_calc": 3,
+    "level_issued": 3,
+    "p_exp": 0.3
+  },
+  "measures": [
+    {
+      "name": "增氧、曝气（水体）",
+      "quadrant": "W水流↑",
+      "note": "仅适用水介质",
+      "code": "QM14"
+    },
+    {
+      "name": "水体遮光、降温、换水",
+      "quadrant": "E↓,T↓",
+      "note": "防盐度、pH骤变",
+      "code": "QM15"
+    },
+    {
+      "name": "调整饲喂、运动时段",
+      "quadrant": "暴露时长↓",
+      "note": "不改场只改暴露；与Φ3协调",
+      "code": "QM09"
+    },
+    {
+      "name": "转交Φ3饲养管理",
+      "quadrant": "职责边界外",
+      "note": "不计入措施向量u",
+      "code": "HANDOVER_PHI3"
+    }
+  ],
+  "_verdict": "■3 / S_QY=0.980 / 4措施",
+  "_expect": {
+    "r": {
+      "W1_DO": 1.3,
+      "W1_flow": 0.67,
+      "W1_NH3N": 0.13,
+      "W1_pH": 0.2,
+      "W1_Tw": -0.28,
+      "W2_DO": -0.4,
+      "W3_DO": 0.7
+    },
+    "level_calc": {
+      "W1": 3,
+      "W2": 0,
+      "W3": 3
+    },
+    "critical": {
+      "W1": true
+    },
+    "S_QY": 0.98,
+    "group_calc": 3,
+    "group_issued": 3,
+    "validation": "pass",
+    "nh3_check": {
+      "TAN": 0.6,
+      "f_NH3": 0.2524,
+      "NH3N": 0.15
+    },
+    "note": "p_exp=5%+25%=30%≥10%→群体级3；增氧换水后全≤◐1达标关单"
+  }
+}

@@ -1,0 +1,6 @@
+# 统一行尾：仓库内以 LF 存储与检出（避免 Windows 自动转 CRLF 破坏 .sh 脚本）
+* text=auto eol=lf
+*.sh text eol=lf
+*.db binary
+*.tar.gz binary
+*.zip binary

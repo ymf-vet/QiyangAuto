@@ -1,0 +1,57 @@
+{
+  "_note": "喻马分气阳常量层。取自《喻马分气阳》D.4/D.5/D.9/D.12 与附录B。数值与 D.8/D.13-D.26 实例回验一致。",
+
+  "A_MAG": 17.62,
+  "B_MAG": 243.12,
+  "EPS": 1e-9,
+
+  "LEVELS": [
+    {"level": 0, "symbol": "○", "name": "正常", "r_lo": null, "r_hi": -0.4, "response": "常规周期", "approval": "—", "recheck_min": null},
+    {"level": 1, "symbol": "◐", "name": "关注", "r_lo": -0.4, "r_hi": 0.0, "response": "4小时内复核", "approval": "自动", "recheck_min": 60},
+    {"level": 2, "symbol": "▲", "name": "警戒", "r_lo": 0.0, "r_hi": 0.6, "response": "1小时内启动", "approval": "场长", "recheck_min": 30},
+    {"level": 3, "symbol": "■", "name": "处置", "r_lo": 0.6, "r_hi": 1.0, "response": "15分钟内启动", "approval": "场长＋兽医双签", "recheck_min": 15},
+    {"level": 4, "symbol": "★", "name": "危急", "r_lo": 1.0, "r_hi": null, "response": "立即，通知兽医", "approval": "事后补签", "recheck_min": 15}
+  ],
+
+  "GROUP": {
+    "p_exp_threshold": 0.10,
+    "downgrade_min": 1
+  },
+
+  "VALIDATION": {
+    "persist_hours_default": 2,
+    "consecutive_fails_to_handover": 2,
+    "close_observation_cycles": 2,
+    "outcome_rules": {
+      "pass": "复测后各位置level_issued<=1，或r<=0",
+      "partial": "等级至少下降1级，且位置级<=2",
+      "fail": "等级未下降；或新>=2级象；或等级降但位置级仍>2"
+    }
+  },
+
+  "MEASURES": {
+    "QM01": {"name": "遮阳网、遮阳棚", "quadrant": "E↓", "note": "Φ_E'=Φ_E(1-s)，s≈0.74；保持通风"},
+    "QM02": {"name": "增强风速", "quadrant": "W↑", "note": "ΔT_wind=-κ_s·v^0.6；冬季防贼风"},
+    "QM03": {"name": "蒸发冷却", "quadrant": "T↓,R↑", "note": "RH>80%且T>25°C禁用"},
+    "QM04": {"name": "循环风扇消热分层", "quadrant": "T梯度↓", "note": "2.8→0.8°C/m；笼具区避免直吹"},
+    "QM05": {"name": "调整机械通风", "quadrant": "W↑,R气体↓", "note": "冬季最小通风量与保温折中"},
+    "QM06": {"name": "更换垫料、疏通排水", "quadrant": "R↓", "note": "排水后复测RH与NH3"},
+    "QM07": {"name": "挡风墙、回栏", "quadrant": "W↓", "note": "沟谷系数约0.35"},
+    "QM08": {"name": "保温", "quadrant": "T↑", "note": "防局部过热与火灾"},
+    "QM09": {"name": "调整饲喂、运动时段", "quadrant": "暴露时长↓", "note": "不改场只改暴露；与Φ3协调"},
+    "QM10": {"name": "转栏、开放遮阴区", "quadrant": "位置变换", "note": "评估应激与社群稳定性"},
+    "QM11": {"name": "保证饮水点数与水温", "quadrant": "间接缓解", "note": "归Φ3（P3.WA）"},
+    "QM12": {"name": "降低饲养密度", "quadrant": "T↓,R↓", "note": "经济约束（Φ4）"},
+    "QM13": {"name": "屋顶隔热、反光涂层", "quadrant": "E↓,传热↓", "note": "长期，本地标定"},
+    "QM14": {"name": "增氧、曝气（水体）", "quadrant": "W水流↑", "note": "仅适用水介质"},
+    "QM15": {"name": "水体遮光、降温、换水", "quadrant": "E↓,T↓", "note": "防盐度、pH骤变"},
+    "HANDOVER_VET": {"name": "转交兽医", "quadrant": "职责边界外", "note": "不计入措施向量u"},
+    "HANDOVER_PHI3": {"name": "转交Φ3饲养管理", "quadrant": "职责边界外", "note": "不计入措施向量u"}
+  },
+
+  "KAPPA_S": {"奶牛": 1.8, "马": 1.5, "羊": 1.6, "猪": 1.2, "蛋鸡": 0.8, "肉鸡": 0.8, "犬": 1.2},
+
+  "GRADE_RULES": {
+    "d_level_ge2_decision": "D级参与≥2级决策 → manual_review_required=true"
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "meta": {
+    "id": "QYD-A-EQ01-20261113-0800-001-v1",
+    "type": "A",
+    "medium": "air",
+    "cluster": "Z1.1",
+    "site": "EQ01/stable_1",
+    "n_animals": 12,
+    "subject": "马厩粉尘与缺测象处置单（D.23，A3缺测上调）",
+    "grade": "C",
+    "pc_ver": "QY-PC-1.0",
+    "p_exp": 1.0
+  },
+  "composite": {
+    "S_QY": 0.771,
+    "status": "危急",
+    "level_group_calc": 3,
+    "level_group_issued": 4,
+    "level_group_symbol": "★3*",
+    "issue_rules": [
+      {
+        "rule_id": "D.10-missing-uplift",
+        "reason": "W missing & limiting 71%",
+        "evidence": "7d history",
+        "delta": 1
+      }
+    ]
+  },
+  "points": [
+    {
+      "id": "E1",
+      "objects": {
+        "dust": {
+          "r": 0.8,
+          "level_calc": 3,
+          "critical": false
+        },
+        "NH3": {
+          "r": 0.6,
+          "level_calc": 2,
+          "critical": false
+        },
+        "cold": {
+          "r": -0.8333,
+          "level_calc": 0,
+          "critical": false
+        },
+        "M_HSI": {
+          "r": -1.64,
+          "level_calc": 0,
+          "critical": false
+        }
+      },
+      "r": 0.8,
+      "r_primary": 0.8,
+      "level_calc": 3,
+      "critical": false,
+      "level_symbol": "■3"
+    }
+  ],
+  "group": {
+    "level_calc": 3,
+    "level_issued": 4,
+    "p_exp": 1.0
+  },
+  "measures": [
+    {
+      "name": "更换垫料、疏通排水",
+      "quadrant": "R↓",
+      "note": "排水后复测RH与NH3",
+      "code": "QM06"
+    },
+    {
+      "name": "调整机械通风",
+      "quadrant": "W↑,R气体↓",
+      "note": "冬季最小通风量与保温折中",
+      "code": "QM05"
+    },
+    {
+      "name": "转交Φ3饲养管理",
+      "quadrant": "职责边界外",
+      "note": "不计入措施向量u",
+      "code": "HANDOVER_PHI3"
+    }
+  ],
+  "_verdict": "★3* / S_QY=0.771 / 3措施",
+  "_expect": {
+    "r": {
+      "E1_dust": 0.8,
+      "E1_NH3": 0.6,
+      "E1_cold": -0.83,
+      "E1_M_HSI": -1.64
+    },
+    "level_calc": {
+      "E1": 3
+    },
+    "level_issued": {
+      "E1": 3
+    },
+    "S_QY": 0.77,
+    "group_calc": 3,
+    "group_issued": 4,
+    "validation": "pass",
+    "note": "风象缺测且为限制象71%→群体发布级上调3*（内部4），位置级不变；更换垫料后达标"
+  }
+}

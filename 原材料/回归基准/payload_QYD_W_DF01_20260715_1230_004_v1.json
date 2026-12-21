@@ -1,0 +1,120 @@
+{
+  "meta": {
+    "id": "QYD-W-DF01-20260715-1230-004-v1",
+    "type": "W",
+    "medium": "air",
+    "cluster": "Z1.2",
+    "site": "DF01/barn_south",
+    "n_animals": 200,
+    "subject": "奶牛场趋势预升预警单（D.14）",
+    "grade": "C",
+    "pc_ver": "QY-PC-1.0",
+    "p_exp": 1.0
+  },
+  "composite": {
+    "S_QY": 0.451,
+    "status": "处置",
+    "level_group_calc": 2,
+    "level_group_issued": 3,
+    "level_group_symbol": "■3",
+    "issue_rules": [
+      {
+        "rule_id": "D.4.2-trend-uplift",
+        "reason": "1h外推越级",
+        "evidence": "forecast",
+        "delta": 1
+      }
+    ]
+  },
+  "points": [
+    {
+      "id": "P1",
+      "objects": {
+        "M_HSI": {
+          "r": 0.51,
+          "level_calc": 2,
+          "critical": false
+        }
+      },
+      "r": 0.51,
+      "r_primary": 0.51,
+      "level_calc": 2,
+      "critical": false,
+      "level_symbol": "▲2"
+    },
+    {
+      "id": "P2",
+      "objects": {
+        "M_HSI": {
+          "r": 0.34,
+          "level_calc": 2,
+          "critical": false
+        }
+      },
+      "r": 0.34,
+      "r_primary": 0.34,
+      "level_calc": 2,
+      "critical": false,
+      "level_symbol": "▲2"
+    },
+    {
+      "id": "P3",
+      "objects": {
+        "M_HSI": {
+          "r": 0.12,
+          "level_calc": 2,
+          "critical": false
+        }
+      },
+      "r": 0.12,
+      "r_primary": 0.12,
+      "level_calc": 2,
+      "critical": false,
+      "level_symbol": "▲2"
+    }
+  ],
+  "group": {
+    "level_calc": 2,
+    "level_issued": 3,
+    "p_exp": 1.0
+  },
+  "measures": [
+    {
+      "name": "遮阳网、遮阳棚",
+      "quadrant": "E↓",
+      "note": "Φ_E'=Φ_E(1-s)，s≈0.74；保持通风",
+      "code": "QM01"
+    },
+    {
+      "name": "增强风速",
+      "quadrant": "W↑",
+      "note": "ΔT_wind=-κ_s·v^0.6；冬季防贼风",
+      "code": "QM02"
+    },
+    {
+      "name": "调整饲喂、运动时段",
+      "quadrant": "暴露时长↓",
+      "note": "不改场只改暴露；与Φ3协调",
+      "code": "QM09"
+    }
+  ],
+  "_verdict": "■3 / S_QY=0.451 / 3措施",
+  "_expect": {
+    "r": {
+      "P1": 0.51,
+      "P2": 0.34,
+      "P3": 0.12
+    },
+    "level_calc": {
+      "P1": 2,
+      "P2": 2,
+      "P3": 2
+    },
+    "S_QY": 0.45,
+    "S_QY_forecast": 0.81,
+    "group_calc": 2,
+    "group_issued": 3,
+    "status": "升级",
+    "note": "1h外推越■3，按D.4.2趋势预升，复测改15min"
+  }
+}
