@@ -1,5 +1,8 @@
 # 气阳环境自动化线（auto_env）v0.2
 
+**Related projects**: [DT-PT-XM / Yushi](https://github.com/ymf-vet/DT-PT-XM) (pet-care app) · [Xu-Qiyang-Guangxiang](https://github.com/ymf-vet/Xu-Qiyang-Guangxiang) (plant decision engine)
+
+
 > 一个可审计、可复算、可离线自持的环境判定与决策内核。不是"温湿度超阈值告警"，而是把判据归一化、给出措施与预计效果、并用复测结果核验自身准确性的闭环系统。
 
 - **引擎**：Rust（edition 2021），单二进制，内嵌契约 JSON，SQLite 落库
