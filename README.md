@@ -191,6 +191,8 @@ auto_env eval --db /tmp/nj01.db --profile air:Z1.2 --site NJ01/barn_a --points P
 
 本项目采用 **GNU Affero General Public License v3.0 only**，见 [LICENSE](LICENSE)。
 
+版权所有 (C) 2026 Mark-ymf。
+
 ### 为什么是 AGPL 而不是 MIT
 
 - **判据依赖上游理论**：M-HSI、归一化 `r`、发布级、措施效应、飞轮标定是一条从上游理论推导出来的完整逻辑链。MIT 允许任何人私改并闭源，等于把这条链拆散零售——改了刻度还挂着原名，使用者无从分辨，理论的可审计性与解释力就被破坏了。AGPL 要求衍生作品继续开源，即"你改了也得摊开推导过程"，链条才不断。

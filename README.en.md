@@ -192,6 +192,8 @@ auto_env eval --db /tmp/nj01.db --profile air:Z1.2 --site NJ01/barn_a --points P
 
 This project is licensed under the **GNU Affero General Public License v3.0 only** — see [LICENSE](LICENSE).
 
+Copyright (C) 2026 Mark-ymf.
+
 AGPLv3 requires that if you modify the program and make it available to users over a network, you must offer those users the corresponding source. If that does not fit your use case, do not use this code.
 
 ### Why AGPL and not MIT

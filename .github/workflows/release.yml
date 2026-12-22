@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 10
     env:
       GH_TOKEN: ${{ github.token }}
-      GH_REPO: Mark-ymf/QiyangAuto
+      GH_REPO: ymf-vet/QiyangAuto
       TAG: v0.2.0
       # Commit that tag v0.2.0 points to; dist/ assets are fetched from exactly this tree.
       SRC_SHA: 0c33434720f4bc5270569f666912504a069bbb16095a0b246e12bbbcd8c07549
@@ -44,7 +44,7 @@ jobs:
         sha256sum -c SHA256SUMS
         tar -xzf auto_env-v0.2.0-linux-x86_64.tar.gz   # Windows 解压 zip
         ./auto_env --version && ./auto_env --check     # 期望 161/161
-        bash scripts/download.sh --repo Mark-ymf/QiyangAuto --version v0.2.0
+        bash scripts/download.sh --repo ymf-vet/QiyangAuto --version v0.2.0
         ```
 
         ## 包内容与验证
