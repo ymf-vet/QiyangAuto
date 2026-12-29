@@ -327,9 +327,37 @@ details.pro summary::-webkit-details-marker{display:none}
     <div id="res-dims" style="margin-top:8px"></div>
   </section>
 
+  <section class="card" id="card-bypass">
+    <div class="bar-top"><h2>⑨ 只读旁路 · HCSI 热应激 / 光相 GPI <span class="small">（S3 / S5 旁路模型：只算不判、不落库、不进判级、不进 QYD）</span></h2>
+      <div class="row"><span class="small" id="bp-hint">—</span><button class="sm" id="btn-bp" title="重新拉取两个只读旁路端点">重算</button></div></div>
+    <div class="small" style="margin-bottom:8px">左：HCSI = max(0, T_db − UCT) × w_s —— 按档案取最近 7 天干球读数做窗口统计（w_s=1.0 占位，待①本场标定）。右：光相 GPI（B1 模型，D.19.1 算例夹具，degraded；B2 等 lux / 噪声 / 色温传感器）。两者都只读旁路：不进判据链、不改 payload。</div>
+    <div class="grid2">
+      <div>
+        <div class="bar-top"><h2 style="font-size:13px">HCSI 热应激 <span class="small mono">GET /api/hcsi</span></h2>
+          <div class="row" id="bp-hcsi-chips">
+            <span class="chip on" data-hcsi-profile="air:Z1.2">Z1.2 奶牛</span>
+            <span class="chip" data-hcsi-profile="air:Z1.1">Z1.1 马</span>
+            <span class="chip" data-hcsi-profile="air:Z2.1">Z2.1 蛋鸡</span>
+          </div></div>
+        <div id="hcsi-out" class="small">计算中…</div>
+      </div>
+      <div>
+        <div class="bar-top"><h2 style="font-size:13px">光相 GPI <span class="small mono">GET /api/guangxiang</span></h2>
+          <div class="row" id="bp-gx-chips">
+            <span class="chip on" data-gx-cluster="Z2.1">Z2.1 鸡</span>
+            <span class="chip" data-gx-cluster="Z1.2">Z1.2 牛</span>
+            <span class="chip" data-gx-cluster="Z1.1">Z1.1 马</span>
+          </div></div>
+        <div id="gx-out" class="small">计算中…</div>
+      </div>
+    </div>
+    <details class="pro"><summary>原始返回（auto_env.hcsi/v1 · auto_env.guangxiang/v1）</summary>
+      <pre id="bp-raw">—</pre></details>
+  </section>
+
   <section class="card">
     <div class="bar-top"><h2>⑦ 说明</h2></div>
-    <pre>数据：GET /api/state（最新建议）、GET /api/decisions（决策列表，含 payload）、GET /api/readings（最近读数）、GET /api/summary（库内计数/水位线/生效配置）、GET /config、GET /api/backup（备份状态）、GET /api/residence（阳宅旁路）、GET /api/hcsi（HCSI 旁路）、GET /api/guangxiang（光相 GPI 模型 B1，degraded）。
+    <pre>数据：GET /api/state（最新建议）、GET /api/decisions（决策列表，含 payload）、GET /api/readings（最近读数）、GET /api/summary（库内计数/水位线/生效配置）、GET /config、GET /api/backup（备份状态）、GET /api/residence（阳宅旁路 → ⑧ 卡）、GET /api/hcsi（HCSI 旁路 → ⑨ 卡）、GET /api/guangxiang（光相 GPI 模型 B1，degraded → ⑨ 卡）。
 备份：GET /api/backup（状态+最近备份）、POST /api/backup（立即在线备份）、GET /api/backup/download（下载一致快照 .db）。
 实时：/events（SSE 长连接，新决策实时推送，15s 心跳）。读数入口：POST /events（带 --profile 时自动判级）。
 边界：环境建议，不作用于动物；非诊断非处方。</pre>
@@ -1166,7 +1194,7 @@ async function doBackup(){
 }
 
 async function refreshAll(){
-  await Promise.all([pullSummary(), pullDecisions(), pullReadings(), pullDevices(), pullBackup()]);
+  await Promise.all([pullSummary(), pullDecisions(), pullReadings(), pullDevices(), pullBackup(), pullBypass()]);
   const st = await fetch('/api/state').then(r=>r.json()).catch(()=>null);
   if(st){ renderBanner(st, lastSummary); renderSuggest(st); }
 }
@@ -1268,6 +1296,82 @@ if($('btn-res-off')) $('btn-res-off').onclick = ()=> setResCard(false);
 if($('btn-res-on')) $('btn-res-on').onclick = ()=> setResCard(true);
 setResCard(resOn());
 if(resOn()) { /* 由 setResCard 触发计算 */ }
+
+// —— ⑨ 只读旁路：HCSI 热应激 / 光相 GPI（S3/S5；只算不判、不落库、不进判级）——
+let bpHcsiProfile = 'air:Z1.2';
+let bpGxCluster = 'Z2.1';
+let bpRaw = {hcsi:null, gx:null};
+function bpRenderRaw(){
+  const el = $('bp-raw'); if(!el) return;
+  el.textContent = '// GET /api/hcsi\n' + JSON.stringify(bpRaw.hcsi, null, 1) + '\n\n// GET /api/guangxiang\n' + JSON.stringify(bpRaw.gx, null, 1);
+}
+async function pullHcsi(){
+  const out = $('hcsi-out'); if(!out) return;
+  const q = new URLSearchParams({profile: bpHcsiProfile});
+  if(lastSettings.site) q.set('site', lastSettings.site);
+  if(lastSettings.points && lastSettings.points.length) q.set('point', lastSettings.points[0]);
+  try{
+    const r = await fetch('/api/hcsi?' + q.toString());
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok || !d.ok){ out.innerHTML = '<span class="tag bad">不计算</span> ' + esc(d.error || ('HTTP ' + r.status)); return; }
+    bpRaw.hcsi = d; bpRenderRaw();
+    const s = d.stats || {}, b = d.bypass || {}, pr = d.params || {}, pts = b.points || [];
+    let h = '<div style="margin-bottom:4px"><b>当前 HCSI ' + (pts.length ? (fmtNum(pts[0].hcsi,2) + ' °C 当量') : '缺 T_db（不编造）') + '</b> ' +
+      '<span class="tag">只算不判</span><span class="tag mut">grade ' + esc(pr.grade || '—') + ' · ' + esc(pr.grade_src || '—') + '</span>' +
+      (b.species ? '<span class="tag mut">' + esc(b.cluster || '') + ' ' + esc(b.species) + '</span>' : '') + '</div>';
+    h += '<div class="small">档案 <span class="mono">' + esc(d.profile || '') + '</span> · 代理 ' + esc(pr.proxy || 'T_db') + ' · T_TN = UCT ' + fmtNum(pr.t_tn,1) + ' °C · w_s ' + fmtNum(pr.w_s,2) + '（占位） · 评时 ' + fmtTs(d.eval_ts) + '</div>';
+    h += '<div class="small" style="margin-top:2px">7 天窗口：样本 ' + esc(s.n) + ' · 阳性 ' + esc(s.n_positive) + '（' + fmtNum(s.positive_pct,1) + '%） · max ' + fmtNum(s.max,2) + ' · mean ' + fmtNum(s.mean,2) + ' · p50 ' + fmtNum(s.p50,2) + ' · p95 ' + fmtNum(s.p95,2) + ' · T_db ' + fmtNum(s.t_min,1) + ' ~ ' + fmtNum(s.t_max,1) + ' °C</div>';
+    h += '<table style="margin-top:6px"><thead><tr><th>点</th><th class="num">T_db °C</th><th class="num">UCT °C</th><th class="num">w_s</th><th class="num">HCSI</th><th>置信</th><th>读数时间</th></tr></thead><tbody>';
+    if(!pts.length) h += '<tr><td colspan="7" class="small">窗口内无该点干球读数 → 不计算（不编造）</td></tr>';
+    pts.forEach(x=>{
+      h += '<tr><td>' + esc(x.point_id) + '</td><td class="num">' + fmtNum(x.phi_t,2) + '</td><td class="num">' + fmtNum(x.t_tn,1) + '</td><td class="num">' + fmtNum(x.w_s,2) + '</td><td class="num"><b>' + fmtNum(x.hcsi,2) + '</b></td><td>' + esc(x.grade || '—') + ' / ' + esc(x.grade_src || '—') + '</td><td>' + fmtTs(x.ts) + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    h += '<div class="small" style="margin-top:4px">' + esc(b.note || d.note || '') + '</div>';
+    out.innerHTML = h;
+  }catch(e){ out.textContent = '请求失败: ' + e; }
+}
+async function pullGx(){
+  const out = $('gx-out'); if(!out) return;
+  const q = new URLSearchParams({cluster: bpGxCluster, fixture: 'd19_1'});
+  try{
+    const r = await fetch('/api/guangxiang?' + q.toString());
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok || !d.ok){ out.innerHTML = '<span class="tag bad">不计算</span> ' + esc(d.error || ('HTTP ' + r.status)); return; }
+    bpRaw.gx = d; bpRenderRaw();
+    const g = d.guangxiang || {}, asp = g.aspects || {};
+    const lvTag = {'明':'ok','润':'ok','适':'ok','偏':'l1','暗':'l3'}[g.level] || 'mut';
+    const ci = g.ci95 || [];
+    let h = '<div style="margin-bottom:4px"><b>GPI ' + fmtNum(g.gpi,2) + '</b> <span class="tag ' + lvTag + '">' + esc(g.level || '—') + '</span> ' +
+      '<span class="tag">只算不判</span>' + (g.degraded ? '<span class="tag mut">degraded</span>' : '') +
+      (g.partial ? '<span class="tag l1">部分缺相 pGPI</span>' : '') +
+      (g.cluster ? '<span class="tag mut">' + esc(g.cluster) + ' ' + esc(g.species || '') + '</span>' : '') + '</div>';
+    h += '<div class="small">夹具 <span class="mono">d19_1</span>（D.19.1 算例，非现场实测） · Ψ ' + fmtNum(g.psi,2) + ' · K_perception ' + fmtNum(g.k_perception,3) +
+      ' · CI95 [' + fmtNum(ci[0],2) + ', ' + fmtNum(ci[1],2) + '] · D_cross ' + fmtNum(g.d_cross,2) + ' · CV_intra ' + fmtNum(g.cv_intra,2) + ' · Δφ ' + fmtNum(g.dphi,2) + '</div>';
+    h += '<table style="margin-top:6px"><thead><tr><th>相（V/O/A/T）</th><th class="num">ρ</th><th class="num">x_raw</th><th class="num">x</th><th class="num">观测率</th><th>分项</th><th>状态</th></tr></thead><tbody>';
+    ['V','O','A','T'].forEach(k=>{
+      const a = asp[k]; if(!a) return;
+      const n = a.hs ? Object.keys(a.hs).length : 0;
+      h += '<tr><td><b>' + esc(k) + '</b></td><td class="num">' + fmtNum(a.rho,2) + '</td><td class="num">' + fmtNum(a.x_raw,4) + '</td><td class="num">' + fmtNum(a.x,4) + '</td><td class="num">' + fmtNum(a.obs_rate,2) + '</td><td>' + esc(n) + ' 项</td><td>' + (a.dropped ? '<span class="tag l2">缺测置空</span>' : '<span class="tag ok">已计</span>') + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    const w = (g.warnings || []).map(x=>'⚠ ' + esc(x)).join('<br>');
+    if(w) h += '<div class="small" style="margin-top:4px">' + w + '</div>';
+    h += '<div class="small" style="margin-top:2px">' + esc(d.note || '') + '</div>';
+    out.innerHTML = h;
+  }catch(e){ out.textContent = '请求失败: ' + e; }
+}
+async function pullBypass(){
+  if($('bp-hint')) $('bp-hint').textContent = '只读端点 · 不写库';
+  await Promise.all([pullHcsi(), pullGx()]);
+}
+document.querySelectorAll('[data-hcsi-profile]').forEach(ch=>{
+  ch.onclick = ()=>{ document.querySelectorAll('[data-hcsi-profile]').forEach(c=>c.classList.remove('on')); ch.classList.add('on'); bpHcsiProfile = ch.getAttribute('data-hcsi-profile'); pullHcsi(); };
+});
+document.querySelectorAll('[data-gx-cluster]').forEach(ch=>{
+  ch.onclick = ()=>{ document.querySelectorAll('[data-gx-cluster]').forEach(c=>c.classList.remove('on')); ch.classList.add('on'); bpGxCluster = ch.getAttribute('data-gx-cluster'); pullGx(); };
+});
+if($('btn-bp')) $('btn-bp').onclick = pullBypass;
 
 refreshAll();
 connectSSE();

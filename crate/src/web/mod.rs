@@ -2005,6 +2005,22 @@ mod tests {
         for needle in ["/api/residence", "/api/hcsi", "/api/guangxiang"] {
             assert!(INDEX_HTML.contains(needle), "dashboard.html 说明区缺少端点: {needle}");
         }
+        // ⑨ 只读旁路卡（HCSI 热应激 / 光相 GPI）：看板内同风格卡片，只读 /api/hcsi + /api/guangxiang
+        for needle in [
+            "⑨ 只读旁路",
+            "card-bypass",
+            "hcsi-out",
+            "gx-out",
+            "bp-raw",
+            "pullHcsi",
+            "pullGx",
+            "pullBypass",
+            "data-hcsi-profile",
+            "data-gx-cluster",
+            "btn-bp",
+        ] {
+            assert!(INDEX_HTML.contains(needle), "dashboard.html 缺少只读旁路卡片元素: {needle}");
+        }
         // 时间显示已去掉伪秒级（fmtTs 不再用 second 选项）
         assert!(!INDEX_HTML.contains("second:'2-digit'"), "fmtTs 不应再输出秒位");
         // 代码中文名表：API 返回中文名（干球温度 / 风速）

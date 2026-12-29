@@ -80,6 +80,12 @@ pub struct SiteContext {
     /// 纯旁路开关：**不参与序列化**（不进输入指纹），开了也不改 `decision_id`/幂等（同输入同决策）。
     #[serde(default, skip_serializing)]
     pub residence: Option<String>,
+    /// D.3.1 双轨收口：payload.grade 策略。None/"case" = 回显单据自报级（默认，
+    /// 与 7 单回归 / 历史单完全一致）；Some("min") = 单据级与档案聚合级（D.3.1 所用参数
+    /// 最低级，`contract::profile_grade`）取较低者。开启会进 SiteContext 序列化
+    /// → `decision_id`/输入指纹随策略变化（与 `solar_apply` 同理，历史单不回填）。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub grade_policy: Option<String>,
 }
 
 /// 指纹稳定用：只有显式 Some(true) 才进规范串；None / Some(false) 视为未开、不序列化
@@ -122,6 +128,7 @@ impl SiteContext {
             fallback: None,
             solar_apply: None,
             residence: None,
+            grade_policy: None,
         }
     }
 
@@ -263,6 +270,28 @@ pub fn make_decision_id(site_id: &str, eval_ts: i64, fingerprint: &str) -> Strin
     format!("QYDEC-{site_id}-{eval_ts}-{h}")
 }
 
+/// D.3.1 取低：`grade_policy="min"` 时，单据级取 `ctx.grade` 与档案聚合级
+/// （`contract::profile_grade`，档案全部对象中最低级）较低者；其余值（None/"case"/未知）
+/// 保持双轨默认——回显单据自报级（7 单回归 / 历史单不变）。
+fn resolve_case_grade(ctx: &SiteContext) -> Option<String> {
+    let case_g = ctx.grade.clone();
+    if ctx.grade_policy.as_deref() != Some("min") {
+        return case_g;
+    }
+    let agg = contract::profile_grade(&ctx.profile);
+    match (case_g, agg) {
+        (Some(c), Some(a)) => {
+            if contract::grade_rank(&a) > contract::grade_rank(&c) {
+                Some(a.to_string())
+            } else {
+                Some(c)
+            }
+        }
+        (None, Some(a)) => Some(a.to_string()),
+        (c, None) => c,
+    }
+}
+
 fn base_case(ctx: &SiteContext, profile: &contract::ProfileDef, id: &str, points: Vec<PointSpec>, rules: Vec<IssueRule>) -> Case {
     Case {
         id: id.to_string(),
@@ -272,7 +301,7 @@ fn base_case(ctx: &SiteContext, profile: &contract::ProfileDef, id: &str, points
         site: ctx.site.clone(),
         n_animals: ctx.n_animals,
         subject: ctx.subject.clone().unwrap_or_else(|| ctx.site.clone()),
-        grade: ctx.grade.clone(),
+        grade: resolve_case_grade(ctx),
         pc_ver: ctx.pc_ver.clone().or_else(|| Some(contract::profiles_version().to_string())),
         p_exp: ctx.p_exp.or(Some(1.0)),
         manual_review_required: None,
@@ -716,6 +745,23 @@ mod tests {
         assert_eq!(state::doc_type_for(2, false), "W");
         assert_eq!(state::doc_type_for(3, false), "A");
         assert_eq!(state::doc_type_for(3, true), "A");
+    }
+
+    #[test]
+    fn grade_policy_min_takes_profile_aggregate_lowest() {
+        let mut ctx = SiteContext::new("NJ01/barn_a", "air:Z1.2", &["P1"]);
+        ctx.grade = Some("C".into());
+        // 默认（None/"case"）：双轨回显单据自报级，历史单与 7 单回归不变
+        assert_eq!(resolve_case_grade(&ctx), Some("C".into()));
+        ctx.grade_policy = Some("case".into());
+        assert_eq!(resolve_case_grade(&ctx), Some("C".into()));
+        // min：air:Z1.2 聚合级 D（NH3 未标定 ◇D）→ 单据级 C 取低为 D（D.3.1）
+        assert_eq!(contract::profile_grade("air:Z1.2"), Some("D"));
+        ctx.grade_policy = Some("min".into());
+        assert_eq!(resolve_case_grade(&ctx), Some("D".into()));
+        // 单据级更低时保持单据级（不往上调）
+        ctx.grade = Some("D".into());
+        assert_eq!(resolve_case_grade(&ctx), Some("D".into()));
     }
 
     #[test]

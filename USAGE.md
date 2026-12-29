@@ -71,6 +71,7 @@ profile = "air:Z1.2"           # 判据档案
 site = "DEMO/indoor_a"         # 站点码/名称，落库取 '/' 前段
 points = ["P1"]                # 点位列表
 grade = "C"                    # 单据自报级
+grade_policy = "min"           # 判级取低（v0.2.1，D.3.1）：min=取单据级与档案聚合级较低者；缺省 case=回显单据级
 p_exp = 1.0                    # 置信参数
 n_animals = 100                # 群体规模
 budget = 5.0                   # 措施预算上限
@@ -135,6 +136,7 @@ interval_s = 900
 | **⑥ 数据库备份** | 「立即备份」/ 下载快照 |
 | **⑦ 说明** | 界面口径说明 |
 | **⑧ 厩舍阳宅** | 旁路卡片（默认隐藏，只读不进判级）。浏览器本地开关：`localStorage.qy_res_card = '1'` 显示 |
+| **⑨ 只读旁路 · HCSI 热应激 / 光相 GPI** | 常显卡片（v0.2.1）：左 HCSI（档案 chips，`GET /api/hcsi`，缺 T_db 不编造），右光相 GPI（簇 chips，`GET /api/guangxiang?fixture=d19_1`）；折叠区给两接口原始 JSON；只算不判、不落库 |
 | **▣ 站点总览** | 同库多站点时按站点折叠 |
 
 顶栏有当前时钟/时区/NTP 徽章；`/api/time` 可取服务端时间。SSE 流在 `/events`，断线自动重连。

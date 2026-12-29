@@ -64,6 +64,8 @@ pub struct FileConfig {
     pub site: Option<String>,
     pub points: Option<Vec<String>>,
     pub grade: Option<String>,
+    /// D.3.1 取低策略（"min" = payload.grade 取单据级与档案聚合级较低者；缺省回显单据级）
+    pub grade_policy: Option<String>,
     pub p_exp: Option<f64>,
     pub n_animals: Option<u32>,
     pub budget: Option<f64>,
@@ -262,6 +264,7 @@ pub fn parse_str(text: &str) -> Result<FileConfig, String> {
                 _ => return Err("配置项 pipeline.points 需要字符串数组".into()),
             },
             "pipeline.grade" => cfg.grade = Some(as_str(&val)?),
+            "pipeline.grade_policy" => cfg.grade_policy = Some(as_str(&val)?),
             "pipeline.p_exp" => cfg.p_exp = Some(as_num(&val)?),
             "pipeline.n_animals" => cfg.n_animals = Some(as_num(&val)? as u32),
             "pipeline.budget" => cfg.budget = Some(as_num(&val)?),

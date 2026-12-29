@@ -91,7 +91,7 @@ fn usage() -> &'static str {
      \x20 auto_env device probe|read|fault|list ...       设备 driver 探测 / 总线读数入库 / 记 Fault / 查 device_events\n\
      \x20 auto_env --version | --help\n\
      \n\
-     管线选项: --grade C  --p-exp 1.0  --n-animals N  --budget B  --kappa K  --tz 480  --winter true|false  --config PATH
+     管线选项: --grade C  --grade-policy min|case  --p-exp 1.0  --n-animals N  --budget B  --kappa K  --tz 480  --winter true|false  --config PATH
                --clock-limit-ms 1000  --fallback-weather（气象数据源降级派生：缺 NH3/grad 按 0 跳过、T_eq 回退 T_db）
                --solar-apply true|false（S1 项 D：按 qy_solar.json 叠加节气 Δτ；缺省 false = 只算不叠加）\n\
      配置文件: 缺省读 ./config.toml（不存在不报错）；CLI 选项 > config.toml > 内置默认\n\
@@ -379,6 +379,15 @@ fn site_context_from_args(args: &[String], cfg: &FileConfig) -> Result<SiteConte
     let mut ctx = SiteContext::new(&site, &profile, &point_refs);
     if let Some(g) = flag_value(args, "--grade").or_else(|| cfg.grade.clone()) {
         ctx.grade = Some(g);
+    }
+    // D.3.1 取低策略：--grade-policy min（或 config.toml pipeline.grade_policy）；缺省回显单据级
+    if let Some(gp) = flag_value(args, "--grade-policy") {
+        if gp != "min" && gp != "case" {
+            return Err(format!("--grade-policy 非法: {gp}（min|case）"));
+        }
+        ctx.grade_policy = Some(gp);
+    } else if cfg.grade_policy.is_some() {
+        ctx.grade_policy = cfg.grade_policy.clone();
     }
     if let Some(v) = flag_value(args, "--p-exp") {
         ctx.p_exp = Some(v.parse::<f64>().map_err(|_| format!("--p-exp 非法: {v}"))?);

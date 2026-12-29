@@ -71,6 +71,7 @@ profile = "air:Z1.2"           # criteria profile
 site = "DEMO/indoor_a"         # site code/name; DB site_id takes the part before '/'
 points = ["P1"]
 grade = "C"
+grade_policy = "min"           # v0.2.1 (D.3.1): min = lower of case grade and profile-aggregated grade; default case = echo case grade
 p_exp = 1.0
 n_animals = 100
 budget = 5.0
@@ -135,6 +136,7 @@ Open `http://<host>:8787/`. Cards, top to bottom:
 | **⑥ Database backup** | 「Back up now」/ download snapshot |
 | **⑦ Notes** | UI conventions |
 | **⑧ Residence** | Side-channel card (hidden by default, read-only). Browser-local toggle: `localStorage.qy_res_card = '1'` |
+| **⑨ HCSI / Guangxiang side channels** | Always-visible card (v0.2.1): left HCSI (profile chips, `GET /api/hcsi`, never fabricates on missing T_db), right Guangxiang GPI (cluster chips, `GET /api/guangxiang?fixture=d19_1`); raw JSON in a collapsible section; compute-only, no DB writes |
 | **▣ Site overview** | Collapsible per-site view for multi-site databases |
 
 Top bar shows clock / timezone / NTP badge; `/api/time` returns server time. SSE stream is at `/events` with auto-reconnect.

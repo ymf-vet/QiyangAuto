@@ -5,7 +5,7 @@
 [中文主文档](README.md) · [User manual](USAGE.en.md) · [License: AGPL-3.0-only](LICENSE)
 
 - **Engine**: Rust (edition 2021), single binary, embedded contracts, SQLite storage
-- **Version**: v0.2.0 · engine `v3.2-qy` · contract `QY-PC-1.1`
+- **Version**: v0.2.1 · engine `v3.2-qy` · contract `QY-PC-1.1`
 - **License**: **GNU Affero General Public License v3.0 only** (see [LICENSE](LICENSE))
 - **Upstream theory**: the engineering automation line of *Yu Ma Fen Qi Yang* (《喻马分气阳》), a volume of the Yu Ma Fen (喻马分) knowledge system — see the next section
 
@@ -18,6 +18,14 @@
 - **Side-channel indicators from other volumes**: `residence ANRI` (*Yu Ma Fen Yangzhai*, 10-Yangzhai, Φ₃), `guangxiang GPI` (*Yu Ma Fen Guangxiang*, 01-Guangxiang, Φ₃) and the `HCSI` defining equation come from other volumes of the system; this line computes them read-only as side channels and never uses them for grading. Where the source material gives no formula (e.g. `T_eq` / `T_wb`), none is invented.
 - **Source material is authoritative**: the original text is the sole authority; this repository is an engineering implementation plus copies of its data contracts. Where they differ, the original prevails. **The Yu Ma Fen source documents (including *Yu Ma Fen Qi Yang* and the other volumes) are not included in this repository**; the repository publishes code, test baselines and the sanitized dataset only (see §7).
 - **Honest limits**: some contract parameters remain demonstration priors (◇D) without institutional calibration (in the system's governance terms, A-level configs are granted by the adopting institution); this line does not claim A-level or production calibration.
+
+---
+
+## What's new in v0.2.1 (2026-12-29)
+
+- **Grade-policy switch (`grade_policy`, D.3.1)**: CLI `--grade-policy min|case` / config `pipeline.grade_policy`. `min` takes the lower of the case-declared grade and the profile-aggregated grade (lowest object grade) for `payload.grade`; the default `case` is byte-identical to v0.2.0 (7 baseline tickets unchanged). Enabling it enters `SiteContext` serialization → `decision_id`/fingerprint change with the policy (same as `solar_apply`; historical tickets are not rewritten).
+- **Dashboard: new always-visible card "⑨ Read-only side channels · HCSI / Guangxiang GPI"**: left HCSI (profile chips, `GET /api/hcsi`: current HCSI + 7-day window stats + per-point table; missing T_db is reported, never fabricated); right Guangxiang GPI (cluster chips, `GET /api/guangxiang?fixture=d19_1`: GPI/level/degraded + V/O/A/T aspect table); raw JSON responses in a collapsible section. Compute-only, no DB writes, not graded. +11 test assertions (`cargo test` 177 unit + 7 integration regression pass; `--check` 161/161 unchanged).
+- **New `screenshots/`**: 10 dashboard screenshots (overview / suggestion / pro view / live readings / sites & decisions / payload / shadow & backup / residence / EXT external-stream readings / HCSI·Guangxiang card). See the Chinese README for the list.
 
 ---
 

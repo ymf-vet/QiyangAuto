@@ -5,10 +5,12 @@
 ## 快速开始
 
 ```bash
-cargo test --offline
-cargo run --release -- --check
+cargo test --offline                # 177 单测 + 7 集成回归（含 7 单基准、T5 字节级确定性、看板 ⑨ 卡断言）
+cargo run --release -- --check      # CI 关卡：161 项通过 + 3 项显式 skipped
 cargo run --release -- eval --profile air:Z1.2 --site DEMO/indoor_a --points P1 --fallback-weather
+                                    # v0.2.1 可加 --grade-policy min|case（min=payload.grade 取单据级与档案聚合级较低者；缺省 case 不变）
 cargo run --release -- serve --addr 127.0.0.1:8787
+                                    # 看板含「⑨ 只读旁路 · HCSI 热应激 / 光相 GPI」常显卡片（/api/hcsi + /api/guangxiang，只算不判）
 ```
 
 详细 CLI 见 `cargo run -- --help`。配置格式见 `src/config.rs` 顶部文档（示例值均为占位）。
